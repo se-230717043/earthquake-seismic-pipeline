@@ -77,3 +77,15 @@ python -m pytest -q
 The notebook opens SQLite in immutable read-only mode, defines major parameters in its first code cell, regenerates every figure, and verifies the database SHA-256 hash is unchanged.
 
 **Status: M4 - exploratory analysis complete.**
+
+## Pipeline
+
+Run the automated pipeline, deterministic rebuild, or out-of-band health monitor:
+
+- `python src/run_pipeline.py` — fetch, load, clean, validate
+- `python src/run_pipeline.py --skip-ingest` — deterministic rebuild from landed raw data
+- `python src/monitor.py` — check pipeline health from outside
+
+- **Schedule:** Runs hourly via Windows Task Scheduler (`ops/task_scheduler.xml`).
+- **Failure handling:** Each step runs as an isolated subprocess with a strict timeout (`124`) and lock file (`75`). Any non-zero exit stops the pipeline immediately, logs the failure to `data/pipeline_log.db`, and triggers `ALARM` on `src/monitor.py`. See [docs/pipeline.md](docs/pipeline.md) for architecture, drills, and operational details.
+- **Status:** `M5-pipeline running on a schedule since 2026-11-29`
