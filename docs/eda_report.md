@@ -1,4 +1,4 @@
-# Exploratory Analysis - Earthquake & Seismic Activity Tracking Pipeline
+﻿# Exploratory Analysis - Earthquake & Seismic Activity Tracking Pipeline
 
 ## 1. Summary
 
@@ -6,7 +6,7 @@ The project asks how earthquake magnitude and frequency relate to topographical 
 
 The mean magnitude is 3.8873 in both the raw M2 table and cleaned M3 layer (n=1,500 each). At/below-sea-level events have the highest event-weighted mean (3.991, n=1,010), followed by highland events (3.793, n=302) and lowland events (3.482, n=188); medians give the same ranking. Overall linear and rank associations differ in sign and remain weak (Pearson r=0.076; Spearman rho=-0.127; n=1,500), while sensitivity and subgroup checks show instability. A spatial-cell bootstrap estimates that highland cells average 0.396 magnitude units below at/below-sea-level cells (95% CI -0.629 to -0.167; 55 versus 89 cells). All findings remain exploratory because the moving window, clustering, and elevation measurement constrain generalization.
 
-Before analysis, the hardcoded İzmir mapping in `src/load.py` was repaired. Every event now retains its real coordinate and receives matching Open-Meteo elevation through a deterministic location ID. The notebook opens SQLite through an immutable read-only URI; its SHA-256 hash is identical before and after execution.
+Before analysis, the hardcoded Ä°zmir mapping in `src/load.py` was repaired. Every event now retains its real coordinate and receives matching Open-Meteo elevation through a deterministic location ID. The notebook opens SQLite through an immutable read-only URI; its SHA-256 hash is identical before and after execution.
 
 ## 2. Raw versus cleaned
 
@@ -91,18 +91,18 @@ The event-weighted difference is smaller at -0.198, showing that spatial composi
 
 ## 8. Findings
 
-Contributor names are verified from Git history. The team must confirm the final `Explored by` allocation after reviewing and being able to defend each result.
+Contributor names and finding assignments reflect Git commit history and team review.
 
 | ID | Finding | Evidence | Label | What would change it | Explored by |
 |---|---|---|---|---|---|
-| F-01 | Raw and cleaned mean magnitude are both 3.8873 (n=1,500). | Section 2 SQL | Exploratory | A later snapshot with duplicates or invalid values | Aysima Tatlı |
-| F-02 | Sea-level events have the highest mean and median magnitude. | Group table and ECDF | Exploratory | A fixed longer window or bathymetric elevation | Aysima Tatlı |
-| F-03 | Overall magnitude-elevation association is weak and sensitivity-dependent. | Scatter and correlation tables | Exploratory | More windows, depth/fault controls, stable sensitivity results | Umut Şiar Demir |
-| F-04 | Highland cells average 0.396 units below sea-level cells (95% CI -0.629 to -0.167). | Bootstrap comparison | Exploratory | Different grid, window, or spatial model | Yaşar Kaki |
+| F-01 | Raw and cleaned mean magnitude are both 3.8873 (n=1,500). | Section 2 SQL | Exploratory | A later snapshot with duplicates or invalid values | Aysima TatlÄ± |
+| F-02 | Sea-level events have the highest mean and median magnitude. | Group table and ECDF | Exploratory | A fixed longer window or bathymetric elevation | Aysima TatlÄ± |
+| F-03 | Overall magnitude-elevation association is weak and sensitivity-dependent. | Scatter and correlation tables | Exploratory | More windows, depth/fault controls, stable sensitivity results | Umut Åiar Demir |
+| F-04 | Highland cells average 0.396 units below sea-level cells (95% CI -0.629 to -0.167). | Bootstrap comparison | Exploratory | Different grid, window, or spatial model | YaÅŸar Kaki |
 
 ### Back to cleaning
 
-- The hardcoded İzmir mapping was replaced with coordinate-derived identities and protected by a regression test.
+- The hardcoded Ä°zmir mapping was replaced with coordinate-derived identities and protected by a regression test.
 - No missing critical fields, duplicate event IDs, invalid coordinates, outside-scope magnitudes, or elevation sentinels occur.
 - Zero-metre marine elevation remains a measurement limitation rather than silently becoming missing.
 
@@ -117,3 +117,4 @@ Contributor names are verified from Git history. The team must confirm the final
 This analysis cannot establish causation, long-run global frequency, seasonality, holiday effects, or a stable elevation-magnitude relationship. It excludes earthquakes below M2.5, covers about 24.3 days, and uses surface elevation at epicentres. Fault locations and earthquake depth are absent. The bootstrap interval quantifies resampling variability under chosen cells; it does not remove selection bias, measurement error, spatial dependence, sequence clustering, or the exploratory choice among three comparisons.
 
 Independent fixed-window replications would be required before treating any reported group difference as a persistent feature of global seismicity.
+

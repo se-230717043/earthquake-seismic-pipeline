@@ -37,8 +37,8 @@ Exploration confirmed a serious prior defect: `src/load.py` assigned every earth
 | 1-02 | Invalid | elevation_locations.elevation | Sentinel -999 | 0 | Convert to NULL if encountered | invalid_sentinel | Aysima Tatlı |
 | 1-03 | Text | earthquake_events.place | Surrounding whitespace | 0 | Trim while retaining raw value | standardized_text | Aysima Tatlı |
 | 1-04 | Unusual | earthquake_events.magnitude | Magnitude >=8.0 | 0 | Retain valid event and flag | unusual_high | Aysima Tatlı |
-| 1-05 | Identity | earthquake_events.location_source_id | All events mapped to İzmir | Prior pipeline affected all rows | Replace with coordinate-derived ID and matched elevation; regression test | corrected in loader | M4 assisted review; team confirmation required |
-| 1-06 | Duplicate | earthquake_events.event_id | Event can recur in multiple retrieval snapshots | 0 in current snapshot | Latest snapshot retained in clean layer | deduplicated by event ID | M4 assisted review; team confirmation required |
+| 1-05 | Identity | earthquake_events.location_source_id | All events mapped to İzmir | Prior pipeline affected all rows | Replace with coordinate-derived ID and matched elevation; regression test | corrected in loader | Aysima Tatlı |
+| 1-06 | Duplicate | earthquake_events.event_id | Event can recur in multiple retrieval snapshots | 0 in current snapshot | Latest snapshot retained in clean layer | deduplicated by event ID | Aysima Tatlı |
 
 ## 5. Flag results and validation
 

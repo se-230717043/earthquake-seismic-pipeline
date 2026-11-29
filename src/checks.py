@@ -1,4 +1,4 @@
-import os
+﻿import os
 import shutil
 import sqlite3
 import tempfile
@@ -67,7 +67,7 @@ def run_checks():
         temp_db = os.path.join(tmp_dir, "check.db")
         shutil.copyfile(DB_PATH, temp_db)
         
-        # 1. Şema Kısıtlama Testleri
+        # 1. Schema Constraint Tests
         con = connect(temp_db)
         dup_pass = check_duplicate_natural_key(con)
         orphan_pass = check_orphan_event(con)
@@ -76,14 +76,14 @@ def run_checks():
         before_counts = get_row_counts(con)
         con.close()
 
-        # 2. Idempotence Testi
+        # 2. Idempotence Test
         load_data(temp_db)
         
         con2 = connect(temp_db)
         after_counts = get_row_counts(con2)
         idempotence_pass = (before_counts == after_counts)
 
-        # 3. Atomicity Testi
+        # 3. Atomicity Test
         before_atomic = get_row_counts(con2)
         try:
             with con2:
@@ -107,3 +107,4 @@ def run_checks():
 
 if __name__ == "__main__":
     run_checks()
+
