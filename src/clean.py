@@ -1,25 +1,28 @@
-# src/clean.py
-import sqlite3
-import os
-import csv
-from clean_config import (
-    LAT_MIN, LAT_MAX, LON_MIN, LON_MAX,
-    MAG_COLLECTION_MIN, MAG_UNUSUAL_HIGH, ELEVATION_SENTINEL
-)
+"""Deterministically rebuild the M3 cleaned tables from M2 raw tables."""
 
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DB_PATH = os.path.join(BASE_DIR, "data", "earthquake.db")
+import argparse
+import csv
+import os
+
+from clean_config import (
+    ELEVATION_SENTINEL,
+    LAT_MAX,
+    LAT_MIN,
+    LON_MAX,
+    LON_MIN,
+    MAG_COLLECTION_MIN,
+    MAG_UNUSUAL_HIGH,
+)
+from db import BASE_DIR, DB_PATH, connect, parse_run_time
+
 SCHEMA_PATH = os.path.join(BASE_DIR, "sql", "clean_schema.sql")
 MAPPINGS_PATH = os.path.join(BASE_DIR, "data", "mappings", "location_mapping.csv")
 
-def get_connection(db_path=DB_PATH):
-    conn = sqlite3.connect(db_path)
-    conn.execute("PRAGMA foreign_keys = ON;")
-    return conn
 
 def init_clean_schema(conn):
     with open(SCHEMA_PATH, "r", encoding="utf-8") as f:
         conn.executescript(f.read())
+
 
 def load_mappings(conn):
     if os.path.exists(MAPPINGS_PATH):
@@ -32,33 +35,35 @@ def load_mappings(conn):
             """, rows)
             print(f"mappings: location_mapping loaded {len(rows)} rows")
 
-def clean_data(db_path=DB_PATH):
-    conn = get_connection(db_path)
+
+def clean_data(db_path=None, run_time_str=None):
+    if os.environ.get("SIMULATE_CLEAN_FAIL") == "1":
+        raise RuntimeError("Simulated clean failure triggered via SIMULATE_CLEAN_FAIL=1")
+
+    _ = parse_run_time(run_time_str)
+    target_db = db_path or os.environ.get("PIPELINE_DB_PATH") or DB_PATH
+    conn = connect(target_db, must_exist=True)
     try:
         with conn:
             init_clean_schema(conn)
             load_mappings(conn)
 
-            # Clear existing cleaned rows for idempotency
             conn.execute("DELETE FROM elevation_locations_clean;")
             conn.execute("DELETE FROM earthquake_events_clean;")
             conn.execute("DELETE FROM quarantine_clean;")
 
-            # 1. Clean elevation_locations
             raw_locs = conn.execute("SELECT * FROM elevation_locations").fetchall()
             flags_loc = {"ok": 0, "missing_not_reported": 0, "invalid_sentinel": 0, "invalid_out_of_bounds": 0}
-            
+
             for row in raw_locs:
                 l_key, s_id, lat, lon, elev, ret_at = row
-                
-                # Check coordinates
+
                 coord_flag = "ok"
                 if lat is None or lon is None:
                     coord_flag = "missing_not_reported"
                 elif not (LAT_MIN <= lat <= LAT_MAX and LON_MIN <= lon <= LON_MAX):
                     coord_flag = "invalid_out_of_bounds"
 
-                # Check elevation
                 elev_clean = elev
                 elev_flag = "ok"
                 if elev is None:
@@ -66,7 +71,7 @@ def clean_data(db_path=DB_PATH):
                 elif elev == ELEVATION_SENTINEL:
                     elev_clean = None
                     elev_flag = "invalid_sentinel"
-                
+
                 flags_loc[elev_flag] += 1
 
                 conn.execute("""
@@ -77,7 +82,6 @@ def clean_data(db_path=DB_PATH):
                     ) VALUES (?, ?, ?, 'ok', ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """, (l_key, s_id, s_id, lat, lat, lon, lon, coord_flag, elev, elev_clean, elev_flag, ret_at))
 
-            # 2. Clean earthquake_events
             raw_event_count = conn.execute("SELECT COUNT(*) FROM earthquake_events").fetchone()[0]
             raw_events = conn.execute("""
                 SELECT event_id, location_source_id, magnitude, place, event_time, retrieved_at
@@ -95,7 +99,7 @@ def clean_data(db_path=DB_PATH):
 
             for row in raw_events:
                 e_id, loc_s_id, mag, place, e_time, ret_at = row
-                
+
                 mag_clean = mag
                 mag_flag = "ok"
                 if mag is None:
@@ -120,19 +124,19 @@ def clean_data(db_path=DB_PATH):
                     ) VALUES (?, ?, ?, 'ok', ?, ?, ?, ?, ?, ?, ?, ?)
                 """, (e_id, loc_s_id, loc_s_id, mag, mag_clean, mag_flag, place, place_clean, place_flag, e_time, ret_at))
 
-            # 3. Copy Quarantine
-            conn.execute("""
-                INSERT INTO quarantine_clean SELECT * FROM quarantine;
-            """)
+            conn.execute("INSERT INTO quarantine_clean SELECT * FROM quarantine;")
 
             print(f"elevation_locations_clean: {len(raw_locs)} rows (raw: {len(raw_locs)})")
             print(f"  elevation flags: {flags_loc}")
             print(f"earthquake_events_clean: {len(raw_events)} unique events (raw snapshots: {raw_event_count})")
             print(f"  magnitude flags: {flags_eq}")
             print("STATUS: COMPLETE")
-
     finally:
         conn.close()
 
+
 if __name__ == "__main__":
-    clean_data()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--run-time", help="Pipeline clock in ISO-8601 UTC")
+    args = parser.parse_args()
+    clean_data(run_time_str=args.run_time)

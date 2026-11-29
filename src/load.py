@@ -1,14 +1,14 @@
-"""Idempotently load raw API snapshots into the M2 SQLite schema."""
+"""Idempotently load raw API snapshots into the M2 SQLite schema with guarded upserts."""
 
+import argparse
 import glob
 import json
 import os
 from datetime import datetime, timezone
 
-from db import connect
+from db import BASE_DIR, DB_PATH, connect, parse_run_time
 from locations import source_id_for_coordinates
 
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RAW_DIR = os.path.join(BASE_DIR, "data", "raw")
 SCHEMA_PATH = os.path.join(BASE_DIR, "sql", "schema.sql")
 
@@ -24,16 +24,31 @@ def _upsert_location(con, latitude, longitude, elevation, retrieved_at):
         INSERT INTO elevation_locations (source_id, latitude, longitude, elevation, retrieved_at)
         VALUES (?, ?, ?, ?, ?)
         ON CONFLICT(source_id) DO UPDATE SET
-            latitude=excluded.latitude,
-            longitude=excluded.longitude,
-            elevation=COALESCE(excluded.elevation, elevation_locations.elevation),
-            retrieved_at=MAX(excluded.retrieved_at, elevation_locations.retrieved_at)
+            latitude = excluded.latitude,
+            longitude = excluded.longitude,
+            elevation = CASE
+                WHEN excluded.retrieved_at > elevation_locations.retrieved_at
+                     AND excluded.elevation IS NOT NULL THEN excluded.elevation
+                WHEN elevation_locations.elevation IS NULL THEN excluded.elevation
+                ELSE elevation_locations.elevation
+            END,
+            retrieved_at = CASE
+                WHEN excluded.retrieved_at > elevation_locations.retrieved_at THEN excluded.retrieved_at
+                ELSE elevation_locations.retrieved_at
+            END
+        WHERE excluded.retrieved_at > elevation_locations.retrieved_at
+           OR (elevation_locations.elevation IS NULL AND excluded.elevation IS NOT NULL)
     """, (source_id, float(latitude), float(longitude), elevation, retrieved_at))
     return source_id
 
 
-def load_data(db_path=None, raw_dir=RAW_DIR):
-    con = connect(db_path) if db_path else connect()
+def load_data(db_path=None, raw_dir=RAW_DIR, run_time_str=None):
+    if os.environ.get("SIMULATE_LOAD_FAIL") == "1":
+        raise RuntimeError("Simulated load failure triggered via SIMULATE_LOAD_FAIL=1")
+
+    _ = parse_run_time(run_time_str)
+    target_db = db_path or os.environ.get("PIPELINE_DB_PATH") or DB_PATH
+    con = connect(target_db, must_exist=False)
     init_db(con)
     files_read_count = locations_count = events_count = quarantined_count = 0
 
@@ -45,11 +60,15 @@ def load_data(db_path=None, raw_dir=RAW_DIR):
         with con:
             if isinstance(data.get("locations"), list):
                 for location in data["locations"]:
-                    _upsert_location(con, location["latitude"], location["longitude"],
-                                     location.get("elevation"), retrieved_at)
+                    _upsert_location(
+                        con,
+                        location["latitude"],
+                        location["longitude"],
+                        location.get("elevation"),
+                        retrieved_at,
+                    )
                     locations_count += 1
             else:
-                # Backwards compatibility for the original single-coordinate payload.
                 latitudes = data.get("latitude", [38.42])
                 longitudes = data.get("longitude", [27.14])
                 elevations = data.get("elevation", [None])
@@ -89,8 +108,12 @@ def load_data(db_path=None, raw_dir=RAW_DIR):
                         INSERT INTO quarantine (source_name, raw_record, reason, quarantined_at)
                         VALUES (?, ?, ?, ?)
                         ON CONFLICT(source_name, raw_record, reason, quarantined_at) DO NOTHING
-                    """, ("USGS", json.dumps(feature, sort_keys=True),
-                          "Missing/invalid critical fields", retrieved_at))
+                    """, (
+                        "USGS",
+                        json.dumps(feature, sort_keys=True),
+                        "Missing/invalid critical fields",
+                        retrieved_at,
+                    ))
                 quarantined_count += 1
                 continue
             with con:
@@ -100,10 +123,11 @@ def load_data(db_path=None, raw_dir=RAW_DIR):
                         (event_id, location_source_id, magnitude, place, event_time, retrieved_at)
                     VALUES (?, ?, ?, ?, ?, ?)
                     ON CONFLICT(event_id, retrieved_at) DO UPDATE SET
-                        location_source_id=excluded.location_source_id,
-                        magnitude=excluded.magnitude,
-                        place=excluded.place,
-                        event_time=excluded.event_time
+                        location_source_id = excluded.location_source_id,
+                        magnitude = excluded.magnitude,
+                        place = excluded.place,
+                        event_time = excluded.event_time
+                    WHERE excluded.retrieved_at >= earthquake_events.retrieved_at
                 """, (event_id, location_source_id, float(magnitude), place, event_time, retrieved_at))
             events_count += 1
 
@@ -120,4 +144,7 @@ def load_data(db_path=None, raw_dir=RAW_DIR):
 
 
 if __name__ == "__main__":
-    load_data()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--run-time", help="Pipeline clock in ISO-8601 UTC")
+    args = parser.parse_args()
+    load_data(run_time_str=args.run_time)

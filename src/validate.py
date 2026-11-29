@@ -1,13 +1,19 @@
-# src/validate.py
-import sqlite3
+"""Validate M3-M5 data quality, run-time freshness, and snapshot volume."""
+
+import argparse
 import os
 import sys
 
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DB_PATH = os.path.join(BASE_DIR, "data", "earthquake.db")
+from db import DB_PATH, connect, format_utc, parse_run_time
 
-def run_validations(db_path=DB_PATH):
-    conn = sqlite3.connect(db_path)
+FRESHNESS_THRESHOLD_HOURS = 48.0
+
+
+def run_validations(db_path=None, run_time_str=None):
+    run_dt = parse_run_time(run_time_str)
+    run_time_iso = format_utc(run_dt)
+    target_db = db_path or os.environ.get("PIPELINE_DB_PATH") or DB_PATH
+    conn = connect(target_db, must_exist=True)
     stop_failed = False
 
     # Check 1: Row count equality (STOP)
@@ -20,11 +26,11 @@ def run_validations(db_path=DB_PATH):
         print(f"STOP cleaned event count mismatch ({clean_eq_cnt} != {distinct_raw_eq_cnt} distinct raw)")
         stop_failed = True
 
-    # Check 1b: M4 minimum distinct valid event count (STOP)
+    # Check 1b: Minimum distinct valid event count (STOP)
     if clean_eq_cnt >= 1000:
-        print(f"PASS M4 minimum event count satisfied ({clean_eq_cnt} >= 1000)")
+        print(f"PASS minimum event count satisfied ({clean_eq_cnt} >= 1000)")
     else:
-        print(f"STOP M4 minimum event count not satisfied ({clean_eq_cnt} < 1000)")
+        print(f"STOP minimum event count not satisfied ({clean_eq_cnt} < 1000)")
         stop_failed = True
 
     # Check 2: No below-contract magnitude in cleaned column (STOP)
@@ -51,8 +57,10 @@ def run_validations(db_path=DB_PATH):
     else:
         print(f"WARN usable magnitude share below 85% ({share:.1f}%)")
 
-    # Check 5: Check coordinate validity (STOP)
-    invalid_coords = conn.execute("SELECT COUNT(*) FROM elevation_locations_clean WHERE coordinate_flag = 'invalid_out_of_bounds'").fetchone()[0]
+    # Check 5: Coordinate validity (STOP)
+    invalid_coords = conn.execute(
+        "SELECT COUNT(*) FROM elevation_locations_clean WHERE coordinate_flag = 'invalid_out_of_bounds'"
+    ).fetchone()[0]
     if invalid_coords == 0:
         print("PASS no out of bounds coordinates (0 invalid)")
     else:
@@ -72,8 +80,45 @@ def run_validations(db_path=DB_PATH):
         print(f"STOP event-to-location mapping collapsed or inconsistent ({mapping})")
         stop_failed = True
 
-    # Check 7: Check for unusual extreme events (WARN)
-    unusual_cnt = conn.execute("SELECT COUNT(*) FROM earthquake_events_clean WHERE magnitude_flag = 'unusual_high'").fetchone()[0]
+    # Check 7: Run-time freshness check (WARN)
+    latest_row = conn.execute("""
+        SELECT MAX(event_time),
+               ROUND((julianday(?) - julianday(MAX(event_time))) * 24.0, 2)
+        FROM earthquake_events_clean
+    """, (run_time_iso,)).fetchone()
+    latest_event_time, age_hours = latest_row if latest_row else (None, None)
+    if latest_event_time is None or age_hours is None:
+        print("STOP no event timestamps available for freshness check")
+        stop_failed = True
+    elif age_hours > FRESHNESS_THRESHOLD_HOURS:
+        print(f"WARN latest event {latest_event_time} is {age_hours:.1f}h old at run_time {run_time_iso}")
+    else:
+        print(f"PASS freshness check OK (latest event {latest_event_time}, age {age_hours:.1f}h <= {FRESHNESS_THRESHOLD_HOURS:.0f}h)")
+
+    # Check 8: Latest batch volume check (WARN)
+    batch_counts = conn.execute("""
+        SELECT retrieved_at, COUNT(*) AS cnt
+        FROM earthquake_events
+        GROUP BY retrieved_at
+        ORDER BY retrieved_at ASC
+    """).fetchall()
+    if batch_counts:
+        latest_stamp, latest_cnt = batch_counts[-1]
+        if latest_cnt == 0:
+            print(f"WARN latest batch ({latest_stamp}) added 0 rows")
+        elif len(batch_counts) > 1:
+            prior_avg = sum(c for _, c in batch_counts[:-1]) / (len(batch_counts) - 1)
+            if prior_avg > 0 and latest_cnt > 10 * prior_avg:
+                print(f"WARN latest batch volume spike ({latest_cnt} vs typical {prior_avg:.1f})")
+            else:
+                print(f"PASS volume check OK (latest batch {latest_stamp}: {latest_cnt} rows)")
+        else:
+            print(f"PASS initial batch volume check OK ({latest_stamp}: {latest_cnt} rows)")
+
+    # Check 9: Unusual extreme events (WARN)
+    unusual_cnt = conn.execute(
+        "SELECT COUNT(*) FROM earthquake_events_clean WHERE magnitude_flag = 'unusual_high'"
+    ).fetchone()[0]
     if unusual_cnt > 0:
         print(f"WARN unusual high magnitude events flagged: {unusual_cnt} events >= 8.0")
     else:
@@ -84,5 +129,9 @@ def run_validations(db_path=DB_PATH):
     if stop_failed:
         sys.exit(1)
 
+
 if __name__ == "__main__":
-    run_validations()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--run-time", help="Pipeline clock in ISO-8601 UTC")
+    args = parser.parse_args()
+    run_validations(run_time_str=args.run_time)
