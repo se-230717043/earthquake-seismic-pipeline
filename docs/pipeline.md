@@ -5,7 +5,9 @@
 - **Step 1 (`src/ingest.py`):** Fetches incremental USGS earthquake events (`last_success - 2h` to `--run-time`) and coordinate-matched Open-Meteo elevations into `data/raw/`. Rebuildable from APIs within a 168h catch-up window or from landed raw JSON.
 - **Step 2 (`src/load.py`):** Loads `data/raw/earthquake/*.json` and `data/raw/elevation/*.json` into `data/earthquake.db` (`elevation_locations`, `earthquake_events`, `quarantine`) using guarded upserts. Fully rebuildable via `--skip-ingest`.
 - **Step 3 (`src/clean.py`):** Deterministically rebuilds `elevation_locations_clean`, `earthquake_events_clean`, and `quarantine_clean` from M2 raw tables on every run.
-- **Step 4 (`src/validate.py`):** Runs data quality, `--run-time` freshness, and snapshot volume checks; exits non-zero on any `STOP`.
+- **Step 4 (`src/build_serving.py`):** Transactionally rebuilds `dim_date`, `dim_location`, and `fact_earthquake_event` from cleaned tables; rollback preserves the prior star.
+- **Step 5 (`src/validate_serving.py`):** Reconciles the star to eligible core events, checks exact-once membership, dimension coverage, and additive parts; exits non-zero on any `STOP`.
+- **Step 6 (`src/validate.py`):** Runs M3-M5 data quality, `--run-time` freshness, and snapshot volume checks; exits non-zero on any `STOP`.
 - **Out-of-band Monitor (`src/monitor.py --now <UTC>`):** Reads `data/pipeline_log.db` and `data/earthquake.db` read-only (`mode=ro`) on a separate schedule and exits non-zero on any `ALARM`.
 
 - ## 2. Design Decisions
@@ -35,7 +37,8 @@
 - ## 3. Operations
 
 - **Run full pipeline by hand:** `python src/run_pipeline.py`
-- **Deterministic rebuild / backfill (no network):** `python src/run_pipeline.py --skip-ingest --run-time 2026-11-29T16:00:54Z`
+- **Deterministic rebuild / backfill (no network):** `python src/run_pipeline.py --skip-ingest --run-time 2026-11-15T16:16:20Z`
+- **Reproduce M6 physical measurements:** `python src/measure.py`
 - **Run external health check:** `python src/monitor.py`
 - **Exit codes:** `0` success, `1` validation STOP / step or monitor failure, `75` already running (`data/pipeline.lock`), `124` step timeout.
 - **Logs & state:** `data/pipeline_log.db` (`pipeline_run` table) and `logs/pipeline.log` (both gitignored).
