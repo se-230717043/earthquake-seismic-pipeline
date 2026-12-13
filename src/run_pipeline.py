@@ -1,4 +1,4 @@
-"""Automated pipeline runner executing ingest -> load -> clean -> validate."""
+"""Automated pipeline runner executing ingest through the M6 serving validations."""
 
 import argparse
 from datetime import datetime, timezone
@@ -16,6 +16,8 @@ STEP_TIMEOUTS = {
     "src/ingest.py": 300,
     "src/load.py": 120,
     "src/clean.py": 120,
+    "src/build_serving.py": 120,
+    "src/validate_serving.py": 60,
     "src/validate.py": 60,
 }
 
@@ -74,6 +76,15 @@ def extract_detail(step, output):
         clean_eq = next((l for l in lines if l.startswith("earthquake_events_clean:")), "")
         if clean_eq:
             return clean_eq
+    elif step == "src/build_serving.py":
+        rows = next((l for l in lines if l.startswith("serving rows:")), "")
+        return rows or (lines[-1][:240] if lines else "No output")
+    elif step == "src/validate_serving.py":
+        stops = [l for l in lines if l.startswith("STOP ")]
+        warns = [l for l in lines if l.startswith("WARN ")]
+        if stops:
+            return "; ".join(stops)
+        return "; ".join(warns) if warns else "All serving checks passed"
     elif step == "src/validate.py":
         stops = [l for l in lines if l.startswith("STOP ")]
         warns = [l for l in lines if l.startswith("WARN ")]
@@ -94,6 +105,22 @@ def record_step(log_con, run_id, run_time_iso, step, started_at, finished_at, ex
         """, (run_id, run_time_iso, step, started_at, finished_at, exit_code, detail))
 
 
+def pipeline_steps(skip_ingest=False, run_time_iso=None):
+    """Return the ordered subprocess graph; exposed for regression tests."""
+    clock_args = ["--run-time", run_time_iso] if run_time_iso else []
+    steps = []
+    if not skip_ingest:
+        steps.append(("src/ingest.py", clock_args))
+    steps.extend([
+        ("src/load.py", clock_args),
+        ("src/clean.py", clock_args),
+        ("src/build_serving.py", clock_args),
+        ("src/validate_serving.py", []),
+        ("src/validate.py", clock_args),
+    ])
+    return steps
+
+
 def run_pipeline(run_time_str=None, skip_ingest=False, db_path=None, log_db_path=LOG_DB_PATH):
     if not acquire_lock():
         print("Pipeline is already running (lock exists at data/pipeline.lock). Exiting with code 75.")
@@ -105,14 +132,7 @@ def run_pipeline(run_time_str=None, skip_ingest=False, db_path=None, log_db_path
         run_id = uuid.uuid4().hex[:8]
         log_con = init_log_db(log_db_path)
 
-        steps = []
-        if not skip_ingest:
-            steps.append(("src/ingest.py", ["--run-time", run_time_iso]))
-        steps.extend([
-            ("src/load.py", ["--run-time", run_time_iso]),
-            ("src/clean.py", ["--run-time", run_time_iso]),
-            ("src/validate.py", ["--run-time", run_time_iso]),
-        ])
+        steps = pipeline_steps(skip_ingest=skip_ingest, run_time_iso=run_time_iso)
 
         env = os.environ.copy()
         if db_path:

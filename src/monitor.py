@@ -45,7 +45,7 @@ def run_monitor(now_str=None, db_path=None, log_db_path=None):
                 SELECT run_id, run_time
                 FROM pipeline_run
                 GROUP BY run_id
-                HAVING COUNT(*) >= 3 AND MAX(exit_code) = 0
+                HAVING COUNT(*) >= 5 AND MAX(exit_code) = 0
             )
         """, (now_iso,)).fetchone()
         last_success, hours_ago = row if row else (None, None)

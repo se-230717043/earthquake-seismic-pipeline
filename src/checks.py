@@ -45,7 +45,12 @@ def check_wrong_type(con):
         return True
 
 def get_row_counts(con):
-    tables = [r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%';").fetchall()]
+    tables = {
+        r[0] for r in con.execute(
+            "SELECT name FROM sqlite_master WHERE type = ? AND name NOT LIKE ?",
+            ("table", "sqlite_%"),
+        ).fetchall()
+    }
     count_queries = {
         "elevation_locations": "SELECT COUNT(*) FROM elevation_locations",
         "earthquake_events": "SELECT COUNT(*) FROM earthquake_events",
@@ -55,7 +60,13 @@ def get_row_counts(con):
         "quarantine_clean": "SELECT COUNT(*) FROM quarantine_clean",
         "location_mapping": "SELECT COUNT(*) FROM location_mapping",
     }
-    return {table: con.execute(count_queries[table]).fetchone()[0] for table in tables}
+    # M2 checks compare only M2/M3 tables. Later milestones may add tables
+    # without invalidating the original idempotence contract.
+    return {
+        table: con.execute(sql).fetchone()[0]
+        for table, sql in count_queries.items()
+        if table in tables
+    }
 
 def run_checks():
     if not os.path.exists(DB_PATH):
