@@ -32,10 +32,13 @@ def build_serving(db_path=None, run_time_str=None):
 
         con.execute("""
             WITH RECURSIVE bounds AS (
-                SELECT date(MIN(event_time)) AS first_day,
-                       date(MAX(event_time)) AS last_day
-                FROM earthquake_events_clean
-                WHERE magnitude_flag IN (?, ?)
+                SELECT date(MIN(e.event_time)) AS first_day,
+                       date(MAX(e.event_time)) AS last_day
+                FROM earthquake_events_clean AS e
+                JOIN elevation_locations_clean AS l ON l.source_id = e.location_source_id
+                WHERE e.magnitude_flag IN (?, ?)
+                  AND l.coordinate_flag = ?
+                  AND l.elevation_flag = ?
             ),
             dates(utc_date, first_day, last_day) AS (
                 SELECT first_day, first_day, last_day FROM bounds
@@ -64,7 +67,7 @@ def build_serving(db_path=None, run_time_str=None):
                    CASE WHEN utc_date IN (first_day, last_day) THEN 'partial_edge' ELSE 'unknown' END,
                    CASE WHEN utc_date IN (first_day, last_day) THEN 0 ELSE NULL END
             FROM dates
-        """, ("ok", "unusual_high"))
+        """, ("ok", "unusual_high", "ok", "ok"))
 
         con.execute("""
             INSERT INTO dim_location (

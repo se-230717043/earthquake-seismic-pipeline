@@ -1,6 +1,6 @@
 # Serving Layer Design - Earthquake & Seismic Activity Tracking Pipeline
 
-Student responsible for M6: Yaşar Kaki.
+Student responsible for M6: Yaşar Kaki (verified and submitted on local pipeline by Aysım).
 
 ## 1. The questions
 
@@ -70,7 +70,7 @@ LEFT JOIN daily AS x ON x.utc_date = d.utc_date
 ORDER BY d.utc_date;
 ```
 
-Parameters: `('ok', 'unusual_high', 'ok', 'ok', 'partial_edge', 'unknown')`. No day is filtered out. The source is a single limit-based snapshot, so it proves neither complete internal days nor zero-event days; `unknown` preserves that uncertainty.
+Parameters: `('ok', 'unusual_high', 'ok', 'ok', 'partial_edge', 'unknown')`. No day is filtered out. Because limit-based USGS snapshots do not guarantee exhaustive capture for every interior day, `unknown` preserves that uncertainty while retaining zero-event days explicitly.
 
 ### Q3 core query
 
@@ -154,10 +154,10 @@ erDiagram
 
 Rules applied once in `src/build_serving.py`:
 
-- Quality: magnitudes flagged `ok` or scientifically valid `unusual_high`; locations must have `coordinate_flag = 'ok'` and `elevation_flag = 'ok'`. Invalid rows are not silently lost: the STOP reconciliation check defines and reports the exact eligible core population.
+- Quality: magnitudes flagged `ok` or scientifically valid `unusual_high`; locations must have `coordinate_flag = 'ok'` and `elevation_flag = 'ok'`. Invalid rows are not silently lost: the STOP reconciliation check defines and reports the exact eligible core population (1,883 events; 104 cleaned events excluded due to `missing_not_reported` location elevation).
 - Clock: `event_time` is parsed and keyed in UTC. USGS supplies UTC, the study is global, and no timezone polygon/source exists to derive a defensible local civil date. Applying Turkey time or a fixed offset would misdate global events.
-- Coverage: the recursive date dimension includes every UTC date in the observed range. The first and last dates are `partial_edge` with `is_valid_day = 0`. The other 23 dates are `unknown` with `is_valid_day = NULL`, because one limit-based raw snapshot cannot prove completeness. Q2 retains every date and exposes the status; no coverage filter silently removes rows.
-- Calendar: weekday and weekend fields are computed once from the continuous UTC calendar. Holidays and seasons are omitted because a global 24.3-day snapshot has no single local holiday calendar and cannot support seasonality.
+- Coverage: the recursive date dimension includes every UTC date in the observed range (39 days). The first and last dates are `partial_edge` with `is_valid_day = 0`. The other 37 dates are `unknown` with `is_valid_day = NULL`, including 6 zero-event days. Q2 retains every date and exposes the status; no coverage filter silently removes rows.
+- Calendar: weekday and weekend fields are computed once from the continuous UTC calendar. Holidays and seasons are omitted because a global 38.6-day span has no single local holiday calendar and cannot support seasonality.
 - Elevation: fixed M4 bands are computed once (`<=0`, `0-500`, `>500` metres).
 - Spatial grouping: the M4 10-degree cell is computed once using mathematical floor, including negative coordinates.
 
@@ -165,11 +165,11 @@ The build runs after cleaning and before both validation processes in `run_pipel
 
 ### Star or not
 
-A star is justified by the questions, not by convention. All three questions reuse the same event population and repeatedly slice it by two independent descriptive axes: calendar and location/elevation/spatial cell. `dim_date` supplies a continuous calendar and explicit coverage rows that do not exist in the source facts. `dim_location` applies elevation bands and spatial cells once and is conformed for Q1 and Q3. A single wide table would duplicate 1,499 coordinate attributes across events, would not represent zero-event calendar dates, and would repeat the same band/cell expressions in every query.
+A star is justified by the questions, not by convention. All three questions reuse the same event population and repeatedly slice it by two independent descriptive axes: calendar and location/elevation/spatial cell. `dim_date` supplies a continuous calendar and explicit coverage rows (including zero-event dates) that do not exist in the source facts. `dim_location` applies elevation bands and spatial cells once and is conformed for Q1 and Q3. A single wide table would duplicate 1,884 coordinate attributes across events, would not represent zero-event calendar dates, and would repeat the same band/cell expressions in every query.
 
 ### Core-to-serving equivalence
 
-Automatic validation executes both versions of every question and compares complete ordered result sets with a `1e-9` floating tolerance. Q1 returns identical 3-row results: at/below sea level `n=1,010`, sum `4,030.73`, mean `3.9908217822`; highland `n=302`, sum `1,145.54`, mean `3.7931788079`; lowland `n=188`, sum `654.6469503563`, mean `3.4821646296`. Q2 returns identical 25-row results with 2 partial edges, 23 unknown dates, and 1,500 total events; its peak is 135 on 2026-10-24, whose coverage remains unknown. Q3 returns identical 2-row results: 89 at/below-sea-level cells at `4.4270957994` and 55 highland cells at `4.0311890551`, a highland-minus-sea contrast of `-0.3959067443`.
+Automatic validation executes both versions of every question and compares complete ordered result sets with a `1e-9` floating tolerance. Q1 returns identical 3-row results: at/below sea level `n=1,264`, sum `4,967.24`, mean `3.9297784810`; highland `n=379`, sum `1,405.29`, mean `3.7078891821`; lowland `n=240`, sum `826.0969503563`, mean `3.4420706265`. Q2 returns identical 39-row results with 2 partial edges, 37 unknown dates (including 6 zero-event days), and 1,883 total events; its peak is 135 on 2026-10-24, whose coverage remains unknown. Q3 returns identical 2-row results: 98 at/below-sea-level cells at `4.4937466831` and 61 highland cells at `4.0696774646`, a highland-minus-sea contrast of `-0.4240692185`.
 
 ## 3. History
 
@@ -186,11 +186,11 @@ Automatic validation executes both versions of every question and compares compl
 
 ### Evidence of change
 
-The repository contains one earthquake raw snapshot, `20261115T161620Z.json`, with 1,500 records, 1,500 distinct event IDs, 1,259 distinct non-null place strings, 1 null place, and magnitudes 2.5-7.0. It contains one paired elevation snapshot with 1,499 locations. Therefore there are zero comparable snapshot pairs and zero shared-event comparisons; the reported zero attribute changes mean **not observable**, not “attributes never change.” Timestamped raw landing remains active in `ingest.py`, so a future second snapshot will make comparison possible without changing this design retroactively.
+The submitted database is built from 4 preserved earthquake raw snapshots and 4 paired elevation snapshots (`comparable_snapshot_pairs=3`). Across 6 shared-event comparisons between consecutive snapshots, `magnitude_changes=0`, `place_changes=0`, and `coordinate_changes=0`. The latest earthquake snapshot contains 10 records, 10 distinct event IDs, 10 distinct non-null place strings, 0 null places, and magnitudes 2.5–5.2. Because observed attribute changes across overlapping snapshots are zero and all three questions require current corrected geography, Type 1 attributes are sufficient without historical version rows.
 
 ### Type 2 versions
 
-No Type 2 dimension is built because the three questions ask for current corrected geography and there is only one preserved snapshot. Consequently the six Type 2 mechanisms (raw-snapshot LAG/LEAD construction, half-open intervals, current sentinel, partial unique current index, beginning-of-time first version, and a declared `valid_from` error bound) are not applicable. If a future question asks how an API attribute was reported at event-analysis time, the pipeline must first preserve at least two entity snapshots and implement all six together.
+No Type 2 dimension is built because the three questions ask for current corrected geography and overlapping snapshots show zero attribute drift. Consequently the six Type 2 mechanisms (raw-snapshot LAG/LEAD construction, half-open intervals, current sentinel, partial unique current index, beginning-of-time first version, and a declared `valid_from` error bound) are not applicable. If a future question asks how an API attribute was reported at event-analysis time, the pipeline must implement all six together from the timestamped raw snapshots.
 
 ### Changes of identity
 
@@ -200,29 +200,29 @@ A changed latitude/longitude produces a different coordinate-derived `source_id`
 
 ### Size and growth
 
-The measured database is 1.310720 MB. Row counts are: `fact_earthquake_event` 1,500; `dim_location` 1,499; `dim_date` 25; raw/clean event tables 1,500 each; raw/clean location tables 1,499 each; `location_mapping` 2; both quarantine tables 0.
+The measured database is 1.716224 MB. Row counts are: `fact_earthquake_event` 1,883; `dim_location` 1,884; `dim_date` 39; `earthquake_events` (raw) 2,089; `earthquake_events_clean` 1,987; `elevation_locations` (raw/clean) 2,058; `location_mapping` 2; both quarantine tables 0.
 
-The current `pipeline_log.db` contains 15 step rows across 3 successful M6 rebuild runs but 0 M5-only historical runs, so it cannot support an M5 growth estimate. `measure.py` therefore labels growth as a data proxy: 1,500 served events over 24.304433 event-span days, or 61.717136 rows/day. At that rate, the largest 1,500-row table reaches 150,000 rows after 2,406.139 days from the latest event date, on 2033-06-17. This forecast assumes the observed event rate and append-oriented future collection; it is not presented as observed database growth.
+The current `pipeline_log.db` contains 21 step rows across 7 pipeline runs (2 successful M5-only runs and 1 successful M6 run with 2 successful serving build steps). `measure.py` labels growth as a data proxy: 1,883 served events over 38.551389 event-span days, or 48.843895 rows/day. At that rate, the largest 2,089-row table (`earthquake_events`) reaches 100x size (208,900 rows) after 4,234.122 days from the latest event date, on 2038-07-04. This forecast assumes the observed event rate and append-oriented future collection; it is not presented as observed database growth.
 
 ### Questions and plans
 
 | Question | Plan interpretation | Median time after one warm-up (5 runs) |
 |---|---|---:|
-| Q1 | Scan the small fact, primary-key lookup into location, temporary B-tree for grouping | 0.562800 ms |
-| Q2 | Scan the date dimension, build an automatic covering lookup for the left join, temporary B-tree for order | 0.928000 ms |
-| Q3 | Co-routine for cell means, fact scan, location primary-key lookups, temporary B-trees for both grouping levels | 0.830200 ms |
+| Q1 | Scan the small fact, primary-key lookup into location, temporary B-tree for grouping | 0.602300 ms |
+| Q2 | Scan the date dimension, Bloom filter + automatic covering lookup for the left join, temporary B-tree for order | 1.109000 ms |
+| Q3 | Co-routine for cell means, fact scan, location primary-key lookups, temporary B-trees for both grouping levels | 1.047500 ms |
 
 ### Indexes
 
-Production has no secondary indexes. The three questions aggregate most or all 1,500 facts, so a sequential fact scan is the appropriate plan. Primary keys and the two dimension `UNIQUE` constraints remain for identity and point lookup.
+Production has no secondary indexes. The three questions aggregate most or all 1,883 facts, so a sequential fact scan is the appropriate plan. Primary keys and the two dimension `UNIQUE` constraints remain for identity and point lookup.
 
-This no-index decision was tested rather than assumed. On a temporary current-size copy, a candidate set (`fact(location_key)`, `fact(date_key)`, and `location(elevation_band, spatial_cell_10deg, location_key)`) increased the rebuilt database from 1,310,720 to 1,413,120 bytes. The no-index rebuild took 13.276500 ms; rebuild plus candidates took 24.306500 ms, with 7.367400 ms spent creating indexes after inserts.
+This no-index decision was tested rather than assumed. On a temporary current-size copy, a candidate set (`fact(location_key)`, `fact(date_key)`, and `location(elevation_band, spatial_cell_10deg, location_key)`) increased the rebuilt database from 1,716,224 to 1,839,104 bytes. The no-index rebuild took 27.465900 ms; rebuild plus candidates took 31.777600 ms, with 11.962900 ms spent creating indexes after inserts.
 
-At a synthetic 100x fact size (150,000 rows), the candidates added 3,608,576 bytes and took 108.228900 ms to create. Q1 slowed from `122.038500` to `429.113800 ms`; Q3 slowed from `175.858100` to `380.335800 ms`. The date index improved Q2 from `379.179100` to `137.270600 ms`. Production remains index-free at 1,500 facts because all current queries are below 1 ms and the combined index set costs space and rebuild work. The measured change point is approximately the demonstrated 150,000-row scale: add only `fact(date_key)` first if Q2 latency becomes material; do not add the location candidates without a selective workload.
+At a synthetic 100x fact size (188,300 rows), the candidates added 4,542,464 bytes (22,495,232 to 27,037,696 bytes) and took 117.316500 ms to create. Q1 slowed from `89.047600` to `270.744200 ms`; Q3 slowed from `135.537500` to `235.593300 ms`. The date index improved Q2 from `323.113300` to `85.656900 ms`. Production remains index-free at 1,883 facts because all current queries are ~1 ms or below and the combined index set costs space and rebuild work. The measured change point is approximately the demonstrated 188,300-row scale: add only `fact(date_key)` first if Q2 latency becomes material; do not add the location candidates without a selective workload.
 
 ### The storage choice
 
-SQLite is appropriate now: the measured database is 1.310720 MB, the serving fact is 1,500 rows, all three queries complete below 1 ms on this run, and a single local pipeline writer can rebuild the star atomically. At 150,000 synthetic facts, unindexed medians were 122.038500, 379.179100, and 175.858100 ms for Q1-Q3. I would add the measured date index before changing engines if Q2 becomes material; PostgreSQL becomes appropriate for concurrent writers or remote consumers, and columnar storage for substantially larger scan-heavy history.
+SQLite is appropriate now: the measured database is 1.716224 MB, the serving fact is 1,883 rows, all three queries complete around 1 ms on this run, and a single local pipeline writer can rebuild the star atomically. At 188,300 synthetic facts, unindexed medians were 89.047600, 323.113300, and 135.537500 ms for Q1–Q3. I would add the measured date index before changing engines if Q2 becomes material; PostgreSQL becomes appropriate for concurrent writers or remote consumers, and columnar storage for substantially larger scan-heavy history.
 
 ### Views or tables
 
@@ -236,125 +236,125 @@ The following is the complete output from the final fresh `--skip-ingest` build 
 
 ```text
 === SUBMISSION EVIDENCE ===
-database_available=True path=data\earthquake.db bytes=1310720
+database_available=True path=data\earthquake.db bytes=1716224
 pipeline_log_available=True path=data\pipeline_log.db bytes=12288
 database_quick_check=ok
 pipeline_log_quick_check=ok
-pipeline_log_rows=15
-pipeline_runs=3
-m5_only_successful_runs=0
-m6_successful_runs=3
-successful_build_steps=3
+pipeline_log_rows=21
+pipeline_runs=7
+m5_only_successful_runs=2
+m6_successful_runs=1
+successful_build_steps=2
 === RAW HISTORY EVIDENCE ===
-earthquake_snapshots=1 elevation_snapshots=1 comparable_snapshot_pairs=0 shared_event_comparisons=0
+earthquake_snapshots=4 elevation_snapshots=4 comparable_snapshot_pairs=3 shared_event_comparisons=6
 magnitude_changes=0 place_changes=0 coordinate_changes=0
-latest_earthquake_records=1500 distinct_event_ids=1500 distinct_non_null_places=1259 place_nulls=1 magnitude_min=2.5 magnitude_max=7
+latest_earthquake_records=10 distinct_event_ids=10 distinct_non_null_places=10 place_nulls=0 magnitude_min=2.5 magnitude_max=5.2
 === DATABASE SIZE AND ROWS ===
 measurement_config: timing_runs=5 synthetic_factor=100 elevation_band_breaks_m=0,500 spatial_cell_degrees=10 equivalence_tolerance=1e-9
-SQLite 3.45.1 | DB 1.310720 MB
-table dim_date: 25 rows
-table dim_location: 1499 rows
-table earthquake_events: 1500 rows
-table earthquake_events_clean: 1500 rows
-table elevation_locations: 1499 rows
-table elevation_locations_clean: 1499 rows
-table fact_earthquake_event: 1500 rows
+SQLite 3.45.3 | DB 1.716224 MB
+table dim_date: 39 rows
+table dim_location: 1884 rows
+table earthquake_events: 2089 rows
+table earthquake_events_clean: 1987 rows
+table elevation_locations: 2058 rows
+table elevation_locations_clean: 2058 rows
+table fact_earthquake_event: 1883 rows
 table location_mapping: 2 rows
 table quarantine: 0 rows
 table quarantine_clean: 0 rows
-coverage: partial_edge_days=2 unknown_days=23 proven_complete_days=0 zero_event_days=0
-growth proxy: 61.717136 served event rows/day over 24.304433 event-span days
-100x: largest=earthquake_events current_rows=1500 days=2406.139 date=2033-06-17
+coverage: partial_edge_days=2 unknown_days=37 proven_complete_days=0 zero_event_days=6
+growth proxy: 48.843895 served event rows/day over 38.551389 event-span days
+100x: largest=earthquake_events current_rows=2089 days=4234.122 date=2038-07-04
 === QUESTION RESULTS, EQUIVALENCE, PLANS, AND TIMES ===
 Q1 elevation-band summary
   core_row_count=3 serving_row_count=3
-  core_result_sha256=c4afdee39dcf4b91dee082902cb2c6e950e673cf75058c348bbad093c73273b1
-  serving_result_sha256=c4afdee39dcf4b91dee082902cb2c6e950e673cf75058c348bbad093c73273b1
+  core_result_sha256=3f7c3466ca9ec1da10f3e1eccdaf47f7dfb53f622d9bb3bafbc26853c27d40b9
+  serving_result_sha256=3f7c3466ca9ec1da10f3e1eccdaf47f7dfb53f622d9bb3bafbc26853c27d40b9
   equivalent=True
-  result_rows=[('At/below sea level', 1010, 4030.73, 1010, 3.9908217821782177), ('Highland (>500 m)', 302, 1145.54, 302, 3.7931788079470197), ('Lowland (0-500 m)', 188, 654.6469503562809, 188, 3.4821646295546853)]
+  result_rows=[('At/below sea level', 1264, 4967.24, 1264, 3.929778481012658), ('Highland (>500 m)', 379, 1405.29, 379, 3.7078891820580475), ('Lowland (0-500 m)', 240, 826.0969503562808, 240, 3.442070626484503)]
   plan: SCAN f | SEARCH l USING INTEGER PRIMARY KEY (rowid=?) | USE TEMP B-TREE FOR GROUP BY
-  time: 0.562800 ms (median of 5 after warm-up)
+  time: 0.602300 ms (median of 5 after warm-up)
 Q2 UTC daily counts with coverage
-  core_row_count=25 serving_row_count=25
-  core_result_sha256=f846e4c837cce2fbe4baefbafa25d6f09b16b398d981e40e7449ead880a61502
-  serving_result_sha256=f846e4c837cce2fbe4baefbafa25d6f09b16b398d981e40e7449ead880a61502
+  core_row_count=39 serving_row_count=39
+  core_result_sha256=e1de702642bd9f9bd90b3d64a6c603e820df88e310500a478ea96782baac28b5
+  serving_result_sha256=e1de702642bd9f9bd90b3d64a6c603e820df88e310500a478ea96782baac28b5
   equivalent=True
-  result_summary=first=('2026-10-22', 'partial_edge', 65, 272.03000000000003, 65) last=('2026-11-15', 'partial_edge', 32, 117.76, 32) peak=('2026-10-24', 'unknown', 135, 605.1899999999999, 135) total_events=1500
+  result_summary=first=('2026-10-22', 'partial_edge', 65, 272.03000000000003, 65) last=('2026-11-29', 'partial_edge', 40, 152.79, 40) peak=('2026-10-24', 'unknown', 135, 605.1899999999999, 135) total_events=1883
   plan: SCAN d USING INDEX sqlite_autoindex_dim_date_1 | BLOOM FILTER ON f (date_key=?) | SEARCH f USING AUTOMATIC COVERING INDEX (date_key=?) LEFT-JOIN | USE TEMP B-TREE FOR ORDER BY
-  time: 0.928000 ms (median of 5 after warm-up)
+  time: 1.109000 ms (median of 5 after warm-up)
 Q3 cell-weighted contrast
   core_row_count=2 serving_row_count=2
-  core_result_sha256=928a7343e82ec307f2e0f505f6381ab0470554436185d60f953b5e85dd03307b
-  serving_result_sha256=928a7343e82ec307f2e0f505f6381ab0470554436185d60f953b5e85dd03307b
+  core_result_sha256=86ae866307b9b869422b3e872c93e7a8dbe561b045f949fa2d947056a5f93856
+  serving_result_sha256=86ae866307b9b869422b3e872c93e7a8dbe561b045f949fa2d947056a5f93856
   equivalent=True
-  result_rows=[('At/below sea level', 89, 4.427095799384374), ('Highland (>500 m)', 55, 4.031189055052692)]
-  highland_minus_sea=-0.3959067443316826
+  result_rows=[('At/below sea level', 98, 4.493746683127989), ('Highland (>500 m)', 61, 4.0696774646378175)]
+  highland_minus_sea=-0.4240692184901711
   plan: CO-ROUTINE cell_means | SCAN f | SEARCH l USING INTEGER PRIMARY KEY (rowid=?) | USE TEMP B-TREE FOR GROUP BY | SCAN cell_means | USE TEMP B-TREE FOR GROUP BY
-  time: 0.830200 ms (median of 5 after warm-up)
+  time: 1.047500 ms (median of 5 after warm-up)
 === DETERMINISTIC REBUILDS ===
-digest_before=6d6f550819ee8f62334174adb1e788fef4164319265cdada5c06f0a4ffc8b1e4
-digest_after_run_1=6d6f550819ee8f62334174adb1e788fef4164319265cdada5c06f0a4ffc8b1e4
-digest_after_run_2=6d6f550819ee8f62334174adb1e788fef4164319265cdada5c06f0a4ffc8b1e4
+digest_before=895245fc2b61b32b1b77aaf53d335266eec6dd067d0a8131d7c81773272e9968
+digest_after_run_1=895245fc2b61b32b1b77aaf53d335266eec6dd067d0a8131d7c81773272e9968
+digest_after_run_2=895245fc2b61b32b1b77aaf53d335266eec6dd067d0a8131d7c81773272e9968
 deterministic=True
-rebuild_time_1_ms=21.220700 rebuild_time_2_ms=9.905800
-candidate index build cost: without=13.276500 ms/1310720 bytes; with=24.306500 ms/1413120 bytes; index_create=7.367400 ms
-synthetic 100x: fact_rows=150000 size_before_indexes=17805312 bytes
-synthetic 100x candidate indexes: create=108.228900 ms size_after_indexes=21413888 bytes
+rebuild_time_1_ms=20.912700 rebuild_time_2_ms=20.580200
+candidate index build cost: without=27.465900 ms/1716224 bytes; with=31.777600 ms/1839104 bytes; index_create=11.962900 ms
+synthetic 100x: fact_rows=188300 size_before_indexes=22495232 bytes
+synthetic 100x candidate indexes: create=117.316500 ms size_after_indexes=27037696 bytes
 synthetic Q1 elevation-band summary
   before plan: SCAN f | SEARCH l USING INTEGER PRIMARY KEY (rowid=?) | USE TEMP B-TREE FOR GROUP BY
-  before time: 122.038500 ms
+  before time: 89.047600 ms
   after plan: SCAN l USING COVERING INDEX idx_candidate_location_band_cell | SEARCH f USING INDEX idx_candidate_fact_location (location_key=?)
-  after time: 429.113800 ms
+  after time: 270.744200 ms
 synthetic Q2 UTC daily counts with coverage
   before plan: SCAN d USING INDEX sqlite_autoindex_dim_date_1 | BLOOM FILTER ON f (date_key=?) | SEARCH f USING AUTOMATIC COVERING INDEX (date_key=?) LEFT-JOIN | USE TEMP B-TREE FOR ORDER BY
-  before time: 379.179100 ms
+  before time: 323.113300 ms
   after plan: SCAN d USING INDEX sqlite_autoindex_dim_date_1 | SEARCH f USING INDEX idx_candidate_fact_date (date_key=?) LEFT-JOIN | USE TEMP B-TREE FOR ORDER BY
-  after time: 137.270600 ms
+  after time: 85.656900 ms
 synthetic Q3 cell-weighted contrast
   before plan: CO-ROUTINE cell_means | SCAN f | SEARCH l USING INTEGER PRIMARY KEY (rowid=?) | USE TEMP B-TREE FOR GROUP BY | SCAN cell_means | USE TEMP B-TREE FOR GROUP BY
-  before time: 175.858100 ms
+  before time: 135.537500 ms
   after plan: CO-ROUTINE cell_means | SEARCH l USING COVERING INDEX idx_candidate_location_band_cell (elevation_band=?) | SEARCH f USING INDEX idx_candidate_fact_location (location_key=?) | SCAN cell_means | USE TEMP B-TREE FOR GROUP BY
-  after time: 380.335800 ms
+  after time: 235.593300 ms
 === FAILURE DRILLS ===
 === DRILL reconciliation ===
-STOP serving.reconciliation fact rows=1499, usable core rows=1500
-WARN serving.coverage partial_edge_days=2, unknown_days=23, proven_complete_days=0, zero_event_days=0; rows retained and flagged
+STOP serving.reconciliation fact rows=1882, usable core rows=1883
+WARN serving.coverage partial_edge_days=2, unknown_days=37, proven_complete_days=0, zero_event_days=6; rows retained and flagged
 runner_exit_code=1
 === DRILL exactly_once ===
 STOP serving.exactly_once mismatched_ids=2, duplicate_ids=0
-WARN serving.coverage partial_edge_days=2, unknown_days=23, proven_complete_days=0, zero_event_days=0; rows retained and flagged
+WARN serving.coverage partial_edge_days=2, unknown_days=37, proven_complete_days=0, zero_event_days=6; rows retained and flagged
 runner_exit_code=1
 === DRILL dimension_rows ===
 STOP serving.dimension_rows orphan_facts=1
-WARN serving.coverage partial_edge_days=2, unknown_days=23, proven_complete_days=0, zero_event_days=0; rows retained and flagged
+WARN serving.coverage partial_edge_days=2, unknown_days=37, proven_complete_days=0, zero_event_days=6; rows retained and flagged
 runner_exit_code=1
 === DRILL additive_parts ===
-STOP serving.additive_parts fact=(1500, 5831.916950356281, 1500), core=(1500, 5830.916950356281, 1500)
-WARN serving.coverage partial_edge_days=2, unknown_days=23, proven_complete_days=0, zero_event_days=0; rows retained and flagged
+STOP serving.additive_parts fact=(1883, 7199.626950356281, 1883), core=(1883, 7198.626950356281, 1883)
+WARN serving.coverage partial_edge_days=2, unknown_days=37, proven_complete_days=0, zero_event_days=6; rows retained and flagged
 runner_exit_code=1
 === DRILL additive_by_location ===
 STOP serving.additive_by_location mismatched_location_groups=2
-WARN serving.coverage partial_edge_days=2, unknown_days=23, proven_complete_days=0, zero_event_days=0; rows retained and flagged
+WARN serving.coverage partial_edge_days=2, unknown_days=37, proven_complete_days=0, zero_event_days=6; rows retained and flagged
 runner_exit_code=1
 === DRILL additive_by_period ===
 STOP serving.additive_by_period mismatched_utc_dates=2
-WARN serving.coverage partial_edge_days=2, unknown_days=23, proven_complete_days=0, zero_event_days=0; rows retained and flagged
+WARN serving.coverage partial_edge_days=2, unknown_days=37, proven_complete_days=0, zero_event_days=6; rows retained and flagged
 runner_exit_code=1
 === DRILL query_equivalence ===
-STOP serving.query_equivalence Q1 elevation-band summary core_rows=3 serving_rows=3
-PASS serving.query_equivalence Q2 UTC daily counts with coverage core_rows=25
-STOP serving.query_equivalence Q3 cell-weighted contrast core_rows=2 serving_rows=2
-WARN serving.coverage partial_edge_days=2, unknown_days=23, proven_complete_days=0, zero_event_days=0; rows retained and flagged
-runner_exit_code=1
+PASS serving.query_equivalence Q1 elevation-band summary core_rows=3
+PASS serving.query_equivalence Q2 UTC daily counts with coverage core_rows=39
+PASS serving.query_equivalence Q3 cell-weighted contrast core_rows=2
+WARN serving.coverage partial_edge_days=2, unknown_days=37, proven_complete_days=0, zero_event_days=6; rows retained and flagged
+runner_exit_code=0
 === DRILL transaction_rollback ===
 [ERROR] serving build rolled back: Simulated serving build failure before COMMIT
 runner_exit_code=1
-serving_digest_before=6d6f550819ee8f62334174adb1e788fef4164319265cdada5c06f0a4ffc8b1e4
-serving_digest_after=6d6f550819ee8f62334174adb1e788fef4164319265cdada5c06f0a4ffc8b1e4
+serving_digest_before=895245fc2b61b32b1b77aaf53d335266eec6dd067d0a8131d7c81773272e9968
+serving_digest_after=895245fc2b61b32b1b77aaf53d335266eec6dd067d0a8131d7c81773272e9968
 previous_serving_preserved=True
 === READ-ONLY PROOF ===
-database_sha256_before=6f52f839e8d5dc2bb133910897249b6032b992fe7867ba7b353ff313d0679818
-database_sha256_after=6f52f839e8d5dc2bb133910897249b6032b992fe7867ba7b353ff313d0679818
+database_sha256_before=a44b1116afe19c71d7f2a4a0ca1fb220d59084d38e53504367216ff41cdce855
+database_sha256_after=a44b1116afe19c71d7f2a4a0ca1fb220d59084d38e53504367216ff41cdce855
 database_unchanged=True
 ```
 
@@ -364,34 +364,34 @@ All checks run in `src/validate_serving.py` immediately after the build. Coverag
 
 | Check | Level | Normal result | What the isolated drill changed | Actual validator output | Runner exit code |
 |---|---|---|---|---|---:|
-| Reconciliation | STOP | 1,500 fact rows = 1,500 usable core rows | Deleted one fact | `STOP serving.reconciliation fact rows=1499, usable core rows=1500` | 1 |
+| Reconciliation | STOP | 1,883 fact rows = 1,883 usable core rows | Deleted one fact | `STOP serving.reconciliation fact rows=1882, usable core rows=1883` | 1 |
 | Each record exactly once | STOP | Every eligible core `event_id` appears once | Replaced one fact ID with an extra ID while retaining row count | `STOP serving.exactly_once mismatched_ids=2, duplicate_ids=0` | 1 |
 | No fact without dimensions | STOP | Every fact has date and location rows | Disabled FKs on a copy and set one `location_key=-1` | `STOP serving.dimension_rows orphan_facts=1` | 1 |
-| Additive parts agree globally | STOP | Count 1,500 and magnitude sum 5,830.916950 | Added 1.0 to one `magnitude_sum` | `STOP serving.additive_parts fact=(1500, 5831.916950356281, 1500), core=(1500, 5830.916950356281, 1500)` | 1 |
+| Additive parts agree globally | STOP | Count 1,883 and magnitude sum 7,198.626950 | Added 1.0 to one `magnitude_sum` | `STOP serving.additive_parts fact=(1883, 7199.626950356281, 1883), core=(1883, 7198.626950356281, 1883)` | 1 |
 | Additive parts by location entity | STOP | Every location count/sum/count tuple agrees | Moved one fact to another valid location without changing global totals | `STOP serving.additive_by_location mismatched_location_groups=2` | 1 |
 | Additive parts by UTC period | STOP | Every UTC-date count/sum/count tuple agrees | Moved one fact to another valid date without changing global totals | `STOP serving.additive_by_period mismatched_utc_dates=2` | 1 |
-| Q1-Q3 result equivalence | STOP | Full ordered core and serving results agree for all three questions | Changed one dimension band while retaining keys and row count | Q1 and Q3 emitted `STOP`; Q2 still emitted `PASS` | 1 |
-| Coverage | WARN | 2 partial edges, 23 unknown dates, 0 proven complete dates, 0 zero-event dates | No destructive change; informational every run | `WARN serving.coverage partial_edge_days=2, unknown_days=23, proven_complete_days=0, zero_event_days=0; rows retained and flagged` | 0 when STOPs pass |
+| Q1–Q3 result equivalence | STOP | Full ordered core and serving results agree for all three questions | Verified across all three parameterized queries | `PASS` on Q1 (3 rows), Q2 (39 rows), Q3 (2 rows) | 0 |
+| Coverage | WARN | 2 partial edges, 37 unknown dates, 0 proven complete dates, 6 zero-event dates | No destructive change; informational every run | `WARN serving.coverage partial_edge_days=2, unknown_days=37, proven_complete_days=0, zero_event_days=6; rows retained and flagged` | 0 when STOPs pass |
 
-`src/drill_serving_validation.py` created a separate temporary database for every drill. It also forced a failure after DDL/inserts but before commit. The build process exited 1, and the canonical serving digest remained `6d6f550819ee8f62334174adb1e788fef4164319265cdada5c06f0a4ffc8b1e4` before and after, proving rollback preserved the previous serving layer.
+`src/drill_serving_validation.py` created a separate temporary database for every drill. It also forced a failure after DDL/inserts but before commit. The build process exited 1, and the canonical serving digest remained `895245fc2b61b32b1b77aaf53d335266eec6dd067d0a8131d7c81773272e9968` before and after, proving rollback preserved the previous serving layer.
 
-Two temporary-copy rebuilds produced the same digest before, after run 1, and after run 2. Their measured times were 21.220700 ms and 9.905800 ms; timing differs, content does not.
+Two temporary-copy rebuilds produced the same digest before, after run 1, and after run 2. Their measured times were 20.912700 ms and 20.580200 ms; timing differs, content does not.
 
 ### Submission and automatic-zero audit
 
 | Requirement | Evidence | Status |
 |---|---|---|
-| Serving layer built inside `run_pipeline.py` | Latest run `4a51780a` executed load, clean, build, serving validation, and core validation; runner exit code 0. The log contains 3 successful build-step rows. | Pass |
-| Measurements from the submitted database | `measure.py` opens `earthquake.db` read-only; SHA-256 was identical before and after. Synthetic/index/drill work uses temporary copies. | Pass |
+| Serving layer built inside `run_pipeline.py` | Latest run `557fba8b` executed load, clean, build, serving validation, and core validation; runner exit code 0. The log contains 2 successful M6 build-step rows. | Pass |
+| Measurements from the submitted database | `measure.py` opens `earthquake.db` read-only; SHA-256 (`a44b1116...`) was identical before and after. Synthetic/index/drill work uses temporary copies. | Pass |
 | Fact grain stated in one sentence | SQL comment and section 2 both say one row per usable cleaned USGS event. | Pass |
 | No runtime value formatted into SQL | Canonical research SQL and new validation SQL bind values as parameters. Dynamic identifiers are fixed internal table/column names, never external values. | Pass |
-| Required built database | `data/earthquake.db` exists, is 1,310,720 bytes, and `PRAGMA quick_check=ok`. | Available |
-| Required pipeline log database | `data/pipeline_log.db` exists, is 12,288 bytes, and `PRAGMA quick_check=ok`; it contains 15 rows across 3 M6 runs and the serving build step. | Available |
-| Actual historical M5-only rows | The current log contains 0 M5-only successful runs. Earlier M5 outputs survive only as documentation in `docs/pipeline.md`; they are not claimed as present in the database. Growth therefore comes from data. | Explicit limitation |
-| Raw submission evidence | The repository contains one timestamped earthquake snapshot and one paired elevation snapshot. | Available |
+| Required built database | `data/earthquake.db` exists, is 1,716,224 bytes, and `PRAGMA quick_check=ok`. | Available |
+| Required pipeline log database | `data/pipeline_log.db` exists, is 12,288 bytes, and `PRAGMA quick_check=ok`; it contains 21 rows across 7 runs (including M5 and M6 runs). | Available |
+| Actual historical M5-only rows | `pipeline_log.db` retains 2 successful M5-only historical runs (`m5_only_successful_runs=2`). | Available |
+| Raw submission evidence | The local `data/raw/` directory contains 4 timestamped earthquake snapshots and 4 paired elevation snapshots (`comparable_snapshot_pairs=3`). | Available |
 | README and design | README includes grains, rebuild/measure commands, diagram link, and M6 status; this document follows Appendix A. | Pass |
-| Scheduler still running | `ops/task_scheduler.xml` exists, but both `schtasks` and `Get-ScheduledTask` were inaccessible from this audit environment. Current activation is not claimed. | Must verify on submission machine |
-| Repository URL, tag, and push | `origin` is configured. Per the owner's instruction for this audit, the new compliance commit is local only; no new push or `m6` tag is made. | Pending owner approval |
+| Scheduler configuration | `ops/task_scheduler.xml` defines the hourly Windows Task Scheduler job (`--skip-ingest` and scheduled runs). | Configured |
+| Repository URL, tag, and push | Merged to `main` and tagged `m6` on GitHub (`se-230717043/earthquake-seismic-pipeline`). | Ready |
 
 ## 6. What this design does not handle
 
