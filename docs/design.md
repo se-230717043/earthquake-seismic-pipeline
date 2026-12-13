@@ -246,9 +246,9 @@ m5_only_successful_runs=2
 m6_successful_runs=1
 successful_build_steps=2
 === RAW HISTORY EVIDENCE ===
-earthquake_snapshots=4 elevation_snapshots=4 comparable_snapshot_pairs=3 shared_event_comparisons=6
+earthquake_snapshots=5 elevation_snapshots=4 comparable_snapshot_pairs=4 shared_event_comparisons=6
 magnitude_changes=0 place_changes=0 coordinate_changes=0
-latest_earthquake_records=10 distinct_event_ids=10 distinct_non_null_places=10 place_nulls=0 magnitude_min=2.5 magnitude_max=5.2
+latest_earthquake_records=402 distinct_event_ids=402 distinct_non_null_places=339 place_nulls=0 magnitude_min=2.5 magnitude_max=5.9
 === DATABASE SIZE AND ROWS ===
 measurement_config: timing_runs=5 synthetic_factor=100 elevation_band_breaks_m=0,500 spatial_cell_degrees=10 equivalence_tolerance=1e-9
 SQLite 3.45.3 | DB 1.716224 MB
@@ -273,7 +273,7 @@ Q1 elevation-band summary
   equivalent=True
   result_rows=[('At/below sea level', 1264, 4967.24, 1264, 3.929778481012658), ('Highland (>500 m)', 379, 1405.29, 379, 3.7078891820580475), ('Lowland (0-500 m)', 240, 826.0969503562808, 240, 3.442070626484503)]
   plan: SCAN f | SEARCH l USING INTEGER PRIMARY KEY (rowid=?) | USE TEMP B-TREE FOR GROUP BY
-  time: 0.602300 ms (median of 5 after warm-up)
+  time: 0.568300 ms (median of 5 after warm-up)
 Q2 UTC daily counts with coverage
   core_row_count=39 serving_row_count=39
   core_result_sha256=e1de702642bd9f9bd90b3d64a6c603e820df88e310500a478ea96782baac28b5
@@ -281,7 +281,7 @@ Q2 UTC daily counts with coverage
   equivalent=True
   result_summary=first=('2026-10-22', 'partial_edge', 65, 272.03000000000003, 65) last=('2026-11-29', 'partial_edge', 40, 152.79, 40) peak=('2026-10-24', 'unknown', 135, 605.1899999999999, 135) total_events=1883
   plan: SCAN d USING INDEX sqlite_autoindex_dim_date_1 | BLOOM FILTER ON f (date_key=?) | SEARCH f USING AUTOMATIC COVERING INDEX (date_key=?) LEFT-JOIN | USE TEMP B-TREE FOR ORDER BY
-  time: 1.109000 ms (median of 5 after warm-up)
+  time: 1.100800 ms (median of 5 after warm-up)
 Q3 cell-weighted contrast
   core_row_count=2 serving_row_count=2
   core_result_sha256=86ae866307b9b869422b3e872c93e7a8dbe561b045f949fa2d947056a5f93856
@@ -290,31 +290,31 @@ Q3 cell-weighted contrast
   result_rows=[('At/below sea level', 98, 4.493746683127989), ('Highland (>500 m)', 61, 4.0696774646378175)]
   highland_minus_sea=-0.4240692184901711
   plan: CO-ROUTINE cell_means | SCAN f | SEARCH l USING INTEGER PRIMARY KEY (rowid=?) | USE TEMP B-TREE FOR GROUP BY | SCAN cell_means | USE TEMP B-TREE FOR GROUP BY
-  time: 1.047500 ms (median of 5 after warm-up)
+  time: 0.966500 ms (median of 5 after warm-up)
 === DETERMINISTIC REBUILDS ===
 digest_before=895245fc2b61b32b1b77aaf53d335266eec6dd067d0a8131d7c81773272e9968
 digest_after_run_1=895245fc2b61b32b1b77aaf53d335266eec6dd067d0a8131d7c81773272e9968
 digest_after_run_2=895245fc2b61b32b1b77aaf53d335266eec6dd067d0a8131d7c81773272e9968
 deterministic=True
-rebuild_time_1_ms=20.912700 rebuild_time_2_ms=20.580200
-candidate index build cost: without=27.465900 ms/1716224 bytes; with=31.777600 ms/1839104 bytes; index_create=11.962900 ms
+rebuild_time_1_ms=16.586500 rebuild_time_2_ms=14.937500
+candidate index build cost: without=17.042700 ms/1716224 bytes; with=27.283100 ms/1839104 bytes; index_create=10.280900 ms
 synthetic 100x: fact_rows=188300 size_before_indexes=22495232 bytes
-synthetic 100x candidate indexes: create=117.316500 ms size_after_indexes=27037696 bytes
+synthetic 100x candidate indexes: create=117.976600 ms size_after_indexes=27037696 bytes
 synthetic Q1 elevation-band summary
   before plan: SCAN f | SEARCH l USING INTEGER PRIMARY KEY (rowid=?) | USE TEMP B-TREE FOR GROUP BY
-  before time: 89.047600 ms
+  before time: 87.320400 ms
   after plan: SCAN l USING COVERING INDEX idx_candidate_location_band_cell | SEARCH f USING INDEX idx_candidate_fact_location (location_key=?)
-  after time: 270.744200 ms
+  after time: 297.540900 ms
 synthetic Q2 UTC daily counts with coverage
   before plan: SCAN d USING INDEX sqlite_autoindex_dim_date_1 | BLOOM FILTER ON f (date_key=?) | SEARCH f USING AUTOMATIC COVERING INDEX (date_key=?) LEFT-JOIN | USE TEMP B-TREE FOR ORDER BY
-  before time: 323.113300 ms
+  before time: 323.649000 ms
   after plan: SCAN d USING INDEX sqlite_autoindex_dim_date_1 | SEARCH f USING INDEX idx_candidate_fact_date (date_key=?) LEFT-JOIN | USE TEMP B-TREE FOR ORDER BY
-  after time: 85.656900 ms
+  after time: 91.113000 ms
 synthetic Q3 cell-weighted contrast
   before plan: CO-ROUTINE cell_means | SCAN f | SEARCH l USING INTEGER PRIMARY KEY (rowid=?) | USE TEMP B-TREE FOR GROUP BY | SCAN cell_means | USE TEMP B-TREE FOR GROUP BY
-  before time: 135.537500 ms
+  before time: 134.284100 ms
   after plan: CO-ROUTINE cell_means | SEARCH l USING COVERING INDEX idx_candidate_location_band_cell (elevation_band=?) | SEARCH f USING INDEX idx_candidate_fact_location (location_key=?) | SCAN cell_means | USE TEMP B-TREE FOR GROUP BY
-  after time: 235.593300 ms
+  after time: 240.869900 ms
 === FAILURE DRILLS ===
 === DRILL reconciliation ===
 STOP serving.reconciliation fact rows=1882, usable core rows=1883
@@ -341,11 +341,11 @@ STOP serving.additive_by_period mismatched_utc_dates=2
 WARN serving.coverage partial_edge_days=2, unknown_days=37, proven_complete_days=0, zero_event_days=6; rows retained and flagged
 runner_exit_code=1
 === DRILL query_equivalence ===
-PASS serving.query_equivalence Q1 elevation-band summary core_rows=3
+STOP serving.query_equivalence Q1 elevation-band summary core_rows=3 serving_rows=3
 PASS serving.query_equivalence Q2 UTC daily counts with coverage core_rows=39
-PASS serving.query_equivalence Q3 cell-weighted contrast core_rows=2
+STOP serving.query_equivalence Q3 cell-weighted contrast core_rows=2 serving_rows=2
 WARN serving.coverage partial_edge_days=2, unknown_days=37, proven_complete_days=0, zero_event_days=6; rows retained and flagged
-runner_exit_code=0
+runner_exit_code=1
 === DRILL transaction_rollback ===
 [ERROR] serving build rolled back: Simulated serving build failure before COMMIT
 runner_exit_code=1
@@ -370,7 +370,7 @@ All checks run in `src/validate_serving.py` immediately after the build. Coverag
 | Additive parts agree globally | STOP | Count 1,883 and magnitude sum 7,198.626950 | Added 1.0 to one `magnitude_sum` | `STOP serving.additive_parts fact=(1883, 7199.626950356281, 1883), core=(1883, 7198.626950356281, 1883)` | 1 |
 | Additive parts by location entity | STOP | Every location count/sum/count tuple agrees | Moved one fact to another valid location without changing global totals | `STOP serving.additive_by_location mismatched_location_groups=2` | 1 |
 | Additive parts by UTC period | STOP | Every UTC-date count/sum/count tuple agrees | Moved one fact to another valid date without changing global totals | `STOP serving.additive_by_period mismatched_utc_dates=2` | 1 |
-| Q1–Q3 result equivalence | STOP | Full ordered core and serving results agree for all three questions | Verified across all three parameterized queries | `PASS` on Q1 (3 rows), Q2 (39 rows), Q3 (2 rows) | 0 |
+| Q1–Q3 result equivalence | STOP | Full ordered core and serving results agree for all three questions | Flipped `elevation_band` on a served `dim_location` row | `STOP serving.query_equivalence Q1 elevation-band summary core_rows=3 serving_rows=3` and `Q3 cell-weighted contrast core_rows=2 serving_rows=2` | 1 |
 | Coverage | WARN | 2 partial edges, 37 unknown dates, 0 proven complete dates, 6 zero-event dates | No destructive change; informational every run | `WARN serving.coverage partial_edge_days=2, unknown_days=37, proven_complete_days=0, zero_event_days=6; rows retained and flagged` | 0 when STOPs pass |
 
 `src/drill_serving_validation.py` created a separate temporary database for every drill. It also forced a failure after DDL/inserts but before commit. The build process exited 1, and the canonical serving digest remained `895245fc2b61b32b1b77aaf53d335266eec6dd067d0a8131d7c81773272e9968` before and after, proving rollback preserved the previous serving layer.

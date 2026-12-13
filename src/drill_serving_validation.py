@@ -78,7 +78,7 @@ def mutate(copy_path, scenario):
                 SET elevation_band = CASE
                     WHEN elevation_band = ? THEN ? ELSE ?
                 END
-                WHERE location_key = (SELECT MIN(location_key) FROM dim_location)
+                WHERE location_key = (SELECT MIN(location_key) FROM fact_earthquake_event)
             """, ("Highland (>500 m)", "Lowland (0-500 m)", "Highland (>500 m)"))
         else:
             raise ValueError(scenario)
