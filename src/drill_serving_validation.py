@@ -10,6 +10,7 @@ import sys
 import tempfile
 
 from db import BASE_DIR, DB_PATH
+from validate_serving import CHECK_ORDER
 
 
 def serving_digest(path):
@@ -53,6 +54,32 @@ def mutate(copy_path, scenario):
             con.execute("UPDATE fact_earthquake_event SET location_key = ? WHERE event_id = (SELECT MIN(event_id) FROM fact_earthquake_event)", (-1,))
         elif scenario == "additive_parts":
             con.execute("UPDATE fact_earthquake_event SET magnitude_sum = magnitude_sum + ? WHERE event_id = (SELECT MIN(event_id) FROM fact_earthquake_event)", (1.0,))
+        elif scenario == "additive_by_location":
+            con.execute("""
+                UPDATE fact_earthquake_event
+                SET location_key = (
+                    SELECT MIN(location_key) FROM dim_location
+                    WHERE location_key <> fact_earthquake_event.location_key
+                )
+                WHERE event_id = (SELECT MIN(event_id) FROM fact_earthquake_event)
+            """)
+        elif scenario == "additive_by_period":
+            con.execute("""
+                UPDATE fact_earthquake_event
+                SET date_key = (
+                    SELECT MIN(date_key) FROM dim_date
+                    WHERE date_key <> fact_earthquake_event.date_key
+                )
+                WHERE event_id = (SELECT MIN(event_id) FROM fact_earthquake_event)
+            """)
+        elif scenario == "query_equivalence":
+            con.execute("""
+                UPDATE dim_location
+                SET elevation_band = CASE
+                    WHEN elevation_band = ? THEN ? ELSE ?
+                END
+                WHERE location_key = (SELECT MIN(location_key) FROM dim_location)
+            """, ("Highland (>500 m)", "Lowland (0-500 m)", "Highland (>500 m)"))
         else:
             raise ValueError(scenario)
         con.commit()
@@ -60,22 +87,24 @@ def mutate(copy_path, scenario):
         con.close()
 
 
-def main():
-    source = Path(os.environ.get("PIPELINE_DB_PATH", DB_PATH)).resolve()
+def run_drills(source, stream=sys.stdout):
+    source = Path(source).resolve()
     if not source.exists():
-        print(f"Database not found: {source}", file=sys.stderr)
-        return 2
+        print(f"Database not found: {source}", file=stream)
+        return 2, {}
+    results = {}
     with tempfile.TemporaryDirectory(prefix="m6-drills-") as tmp:
         tmp_dir = Path(tmp)
         failures = 0
-        for check in ("reconciliation", "exactly_once", "dimension_rows", "additive_parts"):
+        for check in CHECK_ORDER:
             copy_path = tmp_dir / f"{check}.db"
             shutil.copy2(source, copy_path)
             mutate(copy_path, check)
             exit_code, output = run_validator(copy_path, check)
-            print(f"=== DRILL {check} ===")
-            print(output)
-            print(f"runner_exit_code={exit_code}")
+            print(f"=== DRILL {check} ===", file=stream)
+            print(output, file=stream)
+            print(f"runner_exit_code={exit_code}", file=stream)
+            results[check] = {"exit_code": exit_code, "output": output}
             if exit_code != 1 or "STOP " not in output:
                 failures += 1
 
@@ -94,15 +123,28 @@ def main():
         )
         after = serving_digest(rollback_copy)
         output = (proc.stdout + proc.stderr).strip()
-        print("=== DRILL transaction_rollback ===")
-        print(output)
-        print(f"runner_exit_code={proc.returncode}")
-        print(f"serving_digest_before={before}")
-        print(f"serving_digest_after={after}")
-        print(f"previous_serving_preserved={before == after}")
+        print("=== DRILL transaction_rollback ===", file=stream)
+        print(output, file=stream)
+        print(f"runner_exit_code={proc.returncode}", file=stream)
+        print(f"serving_digest_before={before}", file=stream)
+        print(f"serving_digest_after={after}", file=stream)
+        print(f"previous_serving_preserved={before == after}", file=stream)
+        results["transaction_rollback"] = {
+            "exit_code": proc.returncode,
+            "digest_before": before,
+            "digest_after": after,
+            "preserved": before == after,
+            "output": output,
+        }
         if proc.returncode != 1 or before != after:
             failures += 1
-    return 1 if failures else 0
+    return (1 if failures else 0), results
+
+
+def main():
+    source = Path(os.environ.get("PIPELINE_DB_PATH", DB_PATH)).resolve()
+    exit_code, _ = run_drills(source)
+    return exit_code
 
 
 if __name__ == "__main__":

@@ -61,8 +61,8 @@ def build_serving(db_path=None, run_time_str=None):
                        WHEN '4' THEN 'Thursday' WHEN '5' THEN 'Friday'
                        ELSE 'Saturday' END,
                    CASE WHEN strftime('%w', utc_date) IN ('0', '6') THEN 1 ELSE 0 END,
-                   CASE WHEN utc_date IN (first_day, last_day) THEN 'partial_edge' ELSE 'complete' END,
-                   CASE WHEN utc_date IN (first_day, last_day) THEN 0 ELSE 1 END
+                   CASE WHEN utc_date IN (first_day, last_day) THEN 'partial_edge' ELSE 'unknown' END,
+                   CASE WHEN utc_date IN (first_day, last_day) THEN 0 ELSE NULL END
             FROM dates
         """, ("ok", "unusual_high"))
 

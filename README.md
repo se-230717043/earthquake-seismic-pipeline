@@ -87,9 +87,9 @@ Run the automated pipeline, deterministic rebuild, or out-of-band health monitor
 - `python src/run_pipeline.py --skip-ingest` — deterministic rebuild from landed raw data
 - `python src/monitor.py` — check pipeline health from outside
 
-- **Schedule:** Runs hourly via Windows Task Scheduler (`ops/task_scheduler.xml`).
+- **Schedule definition:** Hourly Windows Task Scheduler configuration is committed at `ops/task_scheduler.xml`; current activation must be verified on the submission machine.
 - **Failure handling:** Each step runs as an isolated subprocess with a strict timeout (`124`) and lock file (`75`). Any non-zero exit stops the pipeline immediately, logs the failure to `data/pipeline_log.db`, and triggers `ALARM` on `src/monitor.py`. See [docs/pipeline.md](docs/pipeline.md) for architecture, drills, and operational details.
-- **Status:** `M5-pipeline running on a schedule since 2026-11-29`
+- **M5 evidence status:** Historical outputs are documented in `docs/pipeline.md`, but the current `data/pipeline_log.db` contains no M5-only run rows.
 
 ## Serving layer
 
@@ -97,7 +97,7 @@ M6 adds a pipeline-built star after cleaning and before validation:
 
 - `fact_earthquake_event`: one row per usable cleaned USGS event; additive `event_count`, `magnitude_sum`, and `magnitude_count`.
 - `dim_location`: one row per coordinate-derived location, with elevation band and 10-degree spatial cell.
-- `dim_date`: one row per UTC date in the event range, including explicit `complete` or `partial_edge` coverage.
+- `dim_date`: one row per UTC date in the event range; edge days are `partial_edge` and all internal days remain `unknown` until ingestion evidence proves completeness.
 
 See [docs/design.md](docs/design.md) for the schema diagram, grains, history decisions, query plans, timings, 100x benchmark, and recorded failure drills.
 
@@ -109,6 +109,6 @@ python src/measure.py
 python -m pytest -q
 ```
 
-`src/build_serving.py` drops and recreates the full star in one SQLite transaction. A failed build rolls back to the previous serving version. `src/measure.py` opens the project database read-only and uses only temporary copies for candidate-index and synthetic 100x experiments.
+`src/build_serving.py` drops and recreates the full star in one SQLite transaction. A failed build rolls back to the previous serving version. `src/validate_serving.py` reconciles global, location, and UTC-date additive parts and automatically compares all three core/serving research-query results. `src/measure.py` opens the project database read-only and uses only temporary copies for deterministic rebuilds, drills, candidate-index work, and the synthetic 100x experiment.
 
 **Status: M6 - serving layer built by the pipeline; design justified in `docs/design.md`.**

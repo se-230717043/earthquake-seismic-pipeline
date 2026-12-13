@@ -6,7 +6,7 @@
 - **Step 2 (`src/load.py`):** Loads `data/raw/earthquake/*.json` and `data/raw/elevation/*.json` into `data/earthquake.db` (`elevation_locations`, `earthquake_events`, `quarantine`) using guarded upserts. Fully rebuildable via `--skip-ingest`.
 - **Step 3 (`src/clean.py`):** Deterministically rebuilds `elevation_locations_clean`, `earthquake_events_clean`, and `quarantine_clean` from M2 raw tables on every run.
 - **Step 4 (`src/build_serving.py`):** Transactionally rebuilds `dim_date`, `dim_location`, and `fact_earthquake_event` from cleaned tables; rollback preserves the prior star.
-- **Step 5 (`src/validate_serving.py`):** Reconciles the star to eligible core events, checks exact-once membership, dimension coverage, and additive parts; exits non-zero on any `STOP`.
+- **Step 5 (`src/validate_serving.py`):** Reconciles the star to eligible core events, checks exact-once membership, dimensions, global/location/date additive parts, and Q1-Q3 core/serving result equivalence; exits non-zero on any `STOP`.
 - **Step 6 (`src/validate.py`):** Runs M3-M5 data quality, `--run-time` freshness, and snapshot volume checks; exits non-zero on any `STOP`.
 - **Out-of-band Monitor (`src/monitor.py --now <UTC>`):** Reads `data/pipeline_log.db` and `data/earthquake.db` read-only (`mode=ro`) on a separate schedule and exits non-zero on any `ALARM`.
 
@@ -42,6 +42,12 @@
 - **Run external health check:** `python src/monitor.py`
 - **Exit codes:** `0` success, `1` validation STOP / step or monitor failure, `75` already running (`data/pipeline.lock`), `124` step timeout.
 - **Logs & state:** `data/pipeline_log.db` (`pipeline_run` table) and `logs/pipeline.log` (both gitignored).
+
+### M6 final-audit evidence
+
+- The current local `data/pipeline_log.db` passes `PRAGMA quick_check`, contains the M6 serving build step, and has three successful M6 rebuild runs.
+- It contains no M5-only successful run rows. The M5 outputs below are retained documentary evidence from that milestone, not rows claimed to remain in the current log database.
+- The committed scheduler XML remains available, but Task Scheduler runtime state could not be queried from the final audit environment and must be checked on the submission machine.
 
 ## 4. Evidence
 

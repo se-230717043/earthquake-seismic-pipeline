@@ -12,10 +12,12 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from build_serving import build_serving
 from clean import clean_data
+from drill_serving_validation import mutate
 from load import load_data
 from measure import main as measure_main
 from run_pipeline import pipeline_steps
-from validate_serving import run_validations
+from serving_queries import execute_equivalence
+from validate_serving import CHECK_ORDER, run_validations
 
 
 def write_fixture(raw_dir):
@@ -67,7 +69,9 @@ def test_serving_star_grains_additive_parts_and_coverage(served_db):
     assert con.execute("SELECT COUNT(*) FROM dim_location").fetchone()[0] == 4
     assert con.execute("SELECT COUNT(*) FROM dim_date").fetchone()[0] == 3
     assert con.execute("SELECT SUM(event_count), SUM(magnitude_sum), SUM(magnitude_count) FROM fact_earthquake_event").fetchone() == (4, 18.0, 4)
-    assert con.execute("SELECT coverage_status, COUNT(*) FROM dim_date GROUP BY coverage_status ORDER BY coverage_status").fetchall() == [("complete", 1), ("partial_edge", 2)]
+    assert con.execute("SELECT coverage_status, COUNT(*) FROM dim_date GROUP BY coverage_status ORDER BY coverage_status").fetchall() == [("partial_edge", 2), ("unknown", 1)]
+    assert con.execute("SELECT COUNT(*) FROM dim_date WHERE is_valid_day = 1").fetchone()[0] == 0
+    assert all(result["equivalent"] for result in execute_equivalence(con).values())
     con.close()
     assert run_validations(str(served_db)) == 0
 
@@ -87,28 +91,34 @@ def test_failed_rebuild_rolls_back(served_db, monkeypatch):
     assert digest_serving(served_db) == before
 
 
-@pytest.mark.parametrize("check", ["reconciliation", "exactly_once", "dimension_rows", "additive_parts"])
+@pytest.mark.parametrize("check", CHECK_ORDER)
 def test_each_stop_check_detects_intentional_failure(served_db, tmp_path, check):
     copy_path = tmp_path / f"{check}.db"
     copy_path.write_bytes(served_db.read_bytes())
-    con = sqlite3.connect(copy_path)
-    if check == "reconciliation":
-        con.execute("DELETE FROM fact_earthquake_event WHERE event_id = ?", ("e1",))
-    elif check == "exactly_once":
-        con.execute("UPDATE fact_earthquake_event SET event_id = ? WHERE event_id = ?", ("extra", "e1"))
-    elif check == "dimension_rows":
-        con.execute("PRAGMA foreign_keys = OFF")
-        con.execute("UPDATE fact_earthquake_event SET location_key = ? WHERE event_id = ?", (-1, "e1"))
-    else:
-        con.execute("UPDATE fact_earthquake_event SET magnitude_sum = magnitude_sum + ? WHERE event_id = ?", (1.0, "e1"))
-    con.commit()
-    con.close()
+    mutate(copy_path, check)
     assert run_validations(str(copy_path), only=[check]) == 1
 
 
-def test_measure_is_read_only(served_db, monkeypatch):
+def test_measure_is_read_only(served_db, tmp_path, monkeypatch):
+    log_path = tmp_path / "pipeline_log.db"
+    con = sqlite3.connect(log_path)
+    con.execute("""
+        CREATE TABLE pipeline_run (
+            run_id TEXT NOT NULL, run_time TEXT NOT NULL, step TEXT NOT NULL,
+            started_at TEXT NOT NULL, finished_at TEXT NOT NULL,
+            exit_code INTEGER NOT NULL, detail TEXT,
+            PRIMARY KEY (run_id, step)
+        ) STRICT
+    """)
+    con.execute(
+        "INSERT INTO pipeline_run VALUES (?, ?, ?, ?, ?, ?, ?)",
+        ("test", "2026-11-15T16:16:20Z", "src/build_serving.py", "2026-11-15T16:16:20Z", "2026-11-15T16:16:21Z", 0, "test"),
+    )
+    con.commit()
+    con.close()
     before = hashlib.sha256(served_db.read_bytes()).hexdigest()
     monkeypatch.setenv("PIPELINE_DB_PATH", str(served_db))
+    monkeypatch.setenv("PIPELINE_LOG_DB_PATH", str(log_path))
     assert measure_main() == 0
     assert hashlib.sha256(served_db.read_bytes()).hexdigest() == before
 

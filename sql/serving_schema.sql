@@ -9,8 +9,8 @@ CREATE TABLE dim_date (
     weekday_number INTEGER NOT NULL CHECK (weekday_number BETWEEN 0 AND 6),
     weekday_name TEXT NOT NULL,
     is_weekend INTEGER NOT NULL CHECK (is_weekend IN (0, 1)),
-    coverage_status TEXT NOT NULL CHECK (coverage_status IN ('complete', 'partial_edge')),
-    is_valid_day INTEGER NOT NULL CHECK (is_valid_day IN (0, 1))
+    coverage_status TEXT NOT NULL CHECK (coverage_status IN ('complete', 'partial_edge', 'unknown')),
+    is_valid_day INTEGER CHECK (is_valid_day IN (0, 1) OR is_valid_day IS NULL)
 ) STRICT;
 
 -- dim_location grain: one row per coordinate-derived source_id in the cleaned location entity.
