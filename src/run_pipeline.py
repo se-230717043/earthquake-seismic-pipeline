@@ -19,8 +19,10 @@ STEP_TIMEOUTS = {
     "src/build_serving.py": 120,
     "src/validate_serving.py": 60,
     "src/validate.py": 60,
+    "src/validate_training.py": 60,
+    "src/train_model.py": 120,
+    "src/validate.py": 60,
 }
-
 
 def init_log_db(log_db_path=LOG_DB_PATH):
     os.makedirs(os.path.dirname(os.path.abspath(log_db_path)), exist_ok=True)
@@ -105,9 +107,10 @@ def record_step(log_con, run_id, run_time_iso, step, started_at, finished_at, ex
         """, (run_id, run_time_iso, step, started_at, finished_at, exit_code, detail))
 
 
-def pipeline_steps(skip_ingest=False, run_time_iso=None):
+def pipeline_steps(skip_ingest=False, run_time_iso=None, run_id=None):
     """Return the ordered subprocess graph; exposed for regression tests."""
     clock_args = ["--run-time", run_time_iso] if run_time_iso else []
+    run_id_args = ["--run-id", run_id] if run_id else []
     steps = []
     if not skip_ingest:
         steps.append(("src/ingest.py", clock_args))
@@ -116,6 +119,9 @@ def pipeline_steps(skip_ingest=False, run_time_iso=None):
         ("src/clean.py", clock_args),
         ("src/build_serving.py", clock_args),
         ("src/validate_serving.py", []),
+        ("src/build_training.py", [*clock_args, *run_id_args]),
+        ("src/validate_training.py", []),
+        ("src/train_model.py", run_id_args),
         ("src/validate.py", clock_args),
     ])
     return steps
@@ -132,7 +138,7 @@ def run_pipeline(run_time_str=None, skip_ingest=False, db_path=None, log_db_path
         run_id = uuid.uuid4().hex[:8]
         log_con = init_log_db(log_db_path)
 
-        steps = pipeline_steps(skip_ingest=skip_ingest, run_time_iso=run_time_iso)
+        steps = pipeline_steps(skip_ingest=skip_ingest, run_time_iso=run_time_iso, run_id=run_id)
 
         env = os.environ.copy()
         if db_path:

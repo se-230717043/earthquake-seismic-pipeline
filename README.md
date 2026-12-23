@@ -112,3 +112,10 @@ python -m pytest -q
 `src/build_serving.py` drops and recreates the full star in one SQLite transaction. A failed build rolls back to the previous serving version. `src/validate_serving.py` reconciles global, location, and UTC-date additive parts and automatically compares all three core/serving research-query results. `src/measure.py` opens the project database read-only and uses only temporary copies for deterministic rebuilds, drills, candidate-index work, and the synthetic 100x experiment.
 
 **Status: M6 - serving layer built by the pipeline; design justified in `docs/design.md`.**
+
+## Model
+
+- **Status:** M7 completed (`daily_magnitude_ridge`, saved in `models/daily_magnitude_ridge.joblib` and `models/daily_magnitude_ridge.json`).
+- **Problem:** Predict the daily mean earthquake magnitude (`target_mean_magnitude`) of usable events for each UTC calendar day (`target_day`) at `00:00 UTC` using only prior-day (`date(target_day, '-1 day')`) features.
+- **Result (9-day UTC test window, `2026-11-15`–`2026-11-29`):** Ridge (`alpha=100.0`, guarded with `6/9` fallbacks) achieved test MAE `0.2167` vs. `persistence_lag1` baseline `0.1682` (paired bootstrap difference `+0.0485`, 95% CI `[-0.0765, +0.1751]`; difference not statistically established).
+- **Reproduce:** Run `python src/run_pipeline.py --skip-ingest` to rebuild `model_training_daily`, validate STOP checks, and regenerate the model artifacts.
