@@ -21,6 +21,7 @@ def build_serving(db_path=None, run_time_str=None):
         with open(SCHEMA_PATH, "r", encoding="utf-8") as handle:
             schema_sql = handle.read()
         con.execute("BEGIN IMMEDIATE")
+        con.execute("DROP TABLE IF EXISTS model_training_daily")
         for table in SERVING_TABLES:
             con.execute(f'DROP TABLE IF EXISTS "{table}"')
         # sqlite3.executescript() commits a pending transaction implicitly.
