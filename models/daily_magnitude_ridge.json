@@ -1,0 +1,62 @@
+{
+  "target": "Daily mean earthquake magnitude (mean_magnitude) of usable events on target_day",
+  "unit": "one row = one UTC calendar day with >= 1 usable earthquake event",
+  "prediction_time": "00:00 UTC on target_day (1-day-ahead forecast)",
+  "built_from_run_id": "793b85f2",
+  "training_window": [
+    "2026-10-22",
+    "2026-11-14"
+  ],
+  "training_rows": 24,
+  "test_window": [
+    "2026-11-15",
+    "2026-11-29"
+  ],
+  "test_rows": 9,
+  "features": [
+    "lag_1_event_count",
+    "lag_1_mean_magnitude",
+    "roll7_event_count",
+    "roll7_mean_magnitude",
+    "weekday_number",
+    "is_weekend"
+  ],
+  "model": "SimpleImputer(median) + StandardScaler + Ridge (target as anomaly from training mean)",
+  "settings": {
+    "alpha": 100.0,
+    "alpha_grid_mae": {
+      "0.01": 0.427841,
+      "0.1": 0.386941,
+      "1.0": 0.358231,
+      "10.0": 0.297805,
+      "100.0": 0.266053,
+      "1000.0": 0.268687
+    }
+  },
+  "settings_chosen_by": "mean MAE across expanding-window rolling-origin folds inside training_window only",
+  "baselines": {
+    "level_training_mean": 3.8445,
+    "persistence_lag1": "previous UTC calendar day mean magnitude (fallback to training mean if missing)"
+  },
+  "metrics": {
+    "metric": "MAE",
+    "train": {
+      "model": 0.2059,
+      "level_training_mean": 0.231,
+      "persistence_lag1": 0.2739
+    },
+    "test": {
+      "model": 0.2167,
+      "level_training_mean": 0.2178,
+      "persistence_lag1": 0.1682
+    }
+  },
+  "ceiling": {
+    "phi": 0.4886,
+    "relative_error_ceiling": 0.8725,
+    "rows_used": 23
+  },
+  "uncertainty": "model - persistence_lag1, paired bootstrap over 9 UTC test days (10,000 resamples): 0.0485 [-0.0765, 0.1751]",
+  "guard": "fall back to training mean when any feature lies outside training [min, max]; 6 of 9 test rows fell back",
+  "known_limits": "Short ~39-day global snapshot with strong spatial/temporal clustering; no depth, fault-line, or local-timezone features; baseline may match or beat linear models."
+}

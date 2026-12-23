@@ -1,0 +1,23 @@
+{
+  "name": "earthquake-pipeline-video",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Remotion showcase video for Earthquake & Seismic Activity Tracking Pipeline",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "build": "tsc --noEmit",
+    "render": "remotion render src/index.ts EarthquakeShowcase out/earthquake-pipeline-showcase.mp4 --codec=h264"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.280",
+    "@remotion/compositor-win32-x64-msvc": "^4.0.551",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "^4.0.280"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.18",
+    "@types/react-dom": "^18.3.5",
+    "typescript": "^5.7.3"
+  }
+}

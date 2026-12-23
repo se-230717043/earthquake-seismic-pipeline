@@ -1,0 +1,50 @@
+{
+  "source": "Open-Meteo Elevation API",
+  "endpoint": "https://api.open-meteo.com/v1/elevation",
+  "request_batches": [
+    {
+      "latitude": "31.61,60.324,0.1226,63.582,19.07617",
+      "longitude": "-104.4985,-153.689,123.8897,-151.04,-65.66717"
+    }
+  ],
+  "locations": [
+    {
+      "latitude": 31.61,
+      "longitude": -104.4985,
+      "elevation": 1313.0
+    },
+    {
+      "latitude": 60.324,
+      "longitude": -153.689,
+      "elevation": 1476.0
+    },
+    {
+      "latitude": 0.1226,
+      "longitude": 123.8897,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 63.582,
+      "longitude": -151.04,
+      "elevation": 445.0
+    },
+    {
+      "latitude": 19.07617,
+      "longitude": -65.66717,
+      "elevation": 0.0
+    }
+  ],
+  "raw_responses": [
+    {
+      "elevation": [
+        1313.0,
+        1476.0,
+        0.0,
+        445.0,
+        0.0
+      ]
+    }
+  ],
+  "retrieved_at_utc": "20261129T172053Z",
+  "run_time_utc": "2026-11-29T17:20:53Z"
+}

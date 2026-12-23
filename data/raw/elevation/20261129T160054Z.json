@@ -1,0 +1,2288 @@
+{
+  "source": "Open-Meteo Elevation API",
+  "endpoint": "https://api.open-meteo.com/v1/elevation",
+  "request_batches": [
+    {
+      "latitude": "60.324,0.1226,63.582,19.07617,19.10567,61.647,-6.6464,33.85833,-6.3175,8.2395,33.9404,18.64067,47.9898,33.85183,-41.8352,2.8131,26.3381,69.414,-16.7684,33.85017,19.10467,19.27567,-35.9585,58.942,19.344,51.46,2.734,2.8097,33.85467,-31.5256,-38.139,33.86067,-13.8795,33.84417,33.84467,37.4692,62.678,40.229,33.865,33.85867,33.84667,53.434,2.7907,2.8818,2.8645,61.0076,-3.6774,59.632,33.84967,33.84683,40.29583,33.852,33.847,26.2373,52.7192,33.85367,61.714,33.84617,33.83667,33.84867,33.85767,37.2798,41.19617,33.85683,41.206,-36.0716,33.83983,33.85717,-35.8894,-21.0834,-23.4562,53.7048,56.6557,1.3146,42.5833,-18.5231,28.763,4.7979,31.9967,61.333,20.32517,55.573,62.338,36.04083,47.0585,56.395,-18.945,-24.299,2.2665,22.2546,-36.0927,22.0658,19.091,29.111,60.085,36.56583,0.2415,34.855,61.959,37.563",
+      "longitude": "-153.689,123.8897,-151.04,-65.66717,-65.67883,-149.942,125.5423,-118.45483,147.3531,-39.5199,25.3032,-66.90183,-114.2819,-118.45934,172.6781,126.7744,127.3433,-143.501,167.1811,-118.45517,-68.108,-155.39433,178.4101,-151.733,-155.17983,177.782,126.851,126.9891,-118.45067,-67.1076,178.792,-118.466,169.4471,-118.47067,-118.4735,72.1539,-152.161,141.9897,-118.4935,-118.47467,-118.45867,-165.19,126.6526,126.934,126.9632,-138.4946,128.2728,-129.1415,-118.4825,-118.4895,-124.58767,-118.47033,-118.478,143.6868,-166.6393,-118.4655,-146.621,-118.48116,-118.486,-118.46117,-118.4905,78.9142,-123.37634,-118.4595,140.5379,178.3801,-118.47583,-118.45983,178.3801,-68.734,-68.2182,157.9928,-147.9649,127.9534,-108.1827,-172.7339,-99.036,94.1555,-103.8251,-150.163,-155.98033,-155.284,-149.644,-121.04567,146.9156,-149.692,-70.2869,-67.2363,125.9667,101.7463,178.3785,142.7746,-66.44233,-97.769,-153.395,-121.18933,122.7,-108.5239,-149.23,-117.6843"
+    },
+    {
+      "latitude": "43.5472,31.1518,61.918,18.1745,62.139,59.285,18.98583,36.42567,19.01183,19.378,-6.1581,58.704,-18.3294,35.8275,19.1303,51.3928,-20.0627,17.86467,-44.568,2.0437,-14.6253,-9.5793,54.087,35.6479,41.1445,32.14,63.1,39.19133,69.597,18.861,61.89,28.3661,18.9948,40.6373,4.6618,19.8135,19.03533,36.9594,59.88,36.458,-7.789,12.6963,32.87583,54.696,-20.5363,-10.5618,-10.773,31.652,32.87467,32.87883,9.8196,-48.7996,40.55983,13.0191,14.164,59.177,52.0457,51.5804,-35.934,-35.9665,-17.9154,58.252,38.5835,19.36233,54.2127,54.299,36.57033,54.43,59.319,52.046,18.94283,-35.8989,51.237,-17.6508,52.925,52.41,18.77317,18.98767,53.038,38.4121,54.57,52.3517,51.23,51.232,55.362,51.3121,18.90283,19.07133,51.638,55.762,32.007,53.6824,52.117,-0.3849,63.086,29.103,51.5078,24.3005,19.8382,29.9916",
+      "longitude": "-71.5339,140.3307,-149.96,-68.7018,-149.591,-152.491,-156.26533,-120.958,-156.31917,-64.83667,130.9194,-152.196,-175.1805,-117.6685,-67.2811,159.3662,-177.9493,-66.96633,-79.7614,126.6462,167.8571,161.2358,-169.403,29.8422,-116.6574,-102.7,-148.469,-123.07917,-144.032,-67.874,-149.563,141.2639,-65.018,48.7974,125.9086,-109.2958,-67.0755,-104.8388,-148.608,-109.6247,120.684,-89.7824,-116.228,-156.964,-177.7629,117.1955,117.1007,-104.138,-116.22733,-116.2315,57.8378,123.8744,-124.2935,-88.0545,-93.126,-152.095,-169.7865,176.7852,178.26,178.6429,-178.5923,-151.287,-119.45983,-65.43067,-162.5413,-161.375,-121.2025,-160.066,-152.331,-178.511,-66.82333,178.5511,-175.073,168.224,-166.431,-169.728,-65.0725,-65.02633,-166.936,20.6921,-159.852,-167.6376,-177.561,-177.577,-159.524,-177.6186,-65.04383,-66.46633,-175.366,-157.633,-103.835,-163.0363,-169.93,123.0018,-151.58,-97.774,-173.7155,122.9622,-108.946,138.7805"
+    },
+    {
+      "latitude": "54.7172,61.675,21.8162,17.84933,36.9498,-36.0191,53.361,18.933,19.10633,-6.3544,57.961,60.998,18.2883,19.6354,57.536,61.08,-63.0918,53.507,43.7,18.62583,49.964,10.9039,63.342,-15.3841,54.2804,59.806,57.151,-5.6002,29.093,60.692,18.066,-30.9455,56.452,63.649,28.4712,61.339,59.429,54.621,51.299,31.8911,61.32,19.77767,39.9395,37.0918,52.3559,50.8393,18.9913,52.368,-24.9776,51.371,51.427,-28.6118,51.464,51.36,61.125,52.435,13.5637,54.879,14.442,29.109,-17.7049,54.583,52.395,66.288,52.886,29.121,29.12,60.211,56.617,54.488,52.419,58.851,54.312,51.4484,52.415,52.399,29.111,52.129,53.539,56.141,17.921,61.625,61.473,58.943,40.37867,60.754,52.943,56.396,52.3798,52.453,18.68767,19.10933,60.673,53.5059,-7.21,36.57683,56.506,19.20983,28.2447,54.445",
+      "longitude": "-162.795,-150.826,121.5241,-66.08133,-104.8395,178.3688,-165.768,-66.12383,-66.11217,151.5376,-151.949,-147.73,-68.8096,-68.408,-155.238,-152.289,170.9371,-164.971,85.7992,-155.73783,-178.238,122.4796,-150.4,-75.766,-167.1012,-151.037,-152.137,153.6843,-97.774,-151.568,-68.45117,-71.5206,-156.27,-152.711,104.9434,-150.161,-152.653,-159.892,-178.235,130.8637,-150.154,-155.38567,20.8439,27.779,-169.8284,-173.0394,-65.0265,-169.768,179.7383,-176.145,-177.716,-71.4886,-175.898,178.764,-150.349,-169.144,144.4957,-160.842,-93.2417,-97.775,65.6995,-160.082,-169.739,-148.861,-169.628,-97.777,-97.777,-151.073,-156.52,-161.688,-169.782,-157.583,-162.726,-176.7824,-169.827,-169.774,-97.776,-168.313,-164.544,-157.615,-66.90983,-146.413,-151.752,-151.384,-124.95683,-152.936,-165.22,-157.39,-169.3634,-169.348,-66.86033,-66.46083,-152.06,-170.3882,125.1897,-121.203,-156.393,-155.50117,66.2542,-160.493"
+    },
+    {
+      "latitude": "51.156,56.242,19.217,7.5171,27.8328,51.7263,17.98633,43.2472,20.12267,69.057,12.276,56.091,52.382,32.363,60.354,63.293,-19.6491,-6.9535,-57.3058,58.989,51.7382,54.4662,32.16,33.53517,64.578,44.61283,1.3368,-6.7526,49.7598,36.58783,-13.7025,57.076,57.084,-19.9371,61.194,58.229,41.9353,-60.6317,44.6255,-7.4408,55.635,-7.035,33.25667,57.147,1.3824,49.834,33.85283,-7.4528,-4.7591,62.796,-13.5634,32.261,-13.5846,36.62183,41.9264,59.162,2.9773,3.0639,36.86,36.59033,56.871,-14.1955,-21.9972,-10.8345,31.672,55.273,-22.0776,-19.6421,44.373,40.354,-24.8265,32.2817,60.9304,59.508",
+      "longitude": "-176.431,-156.641,-64.449,-80.6224,87.9467,-173.9124,-66.9575,-110.7547,-155.84183,-144.671,144.0194,-160.7,-169.05,-101.903,-152.332,-151.677,-177.5188,131.0266,-25.881,-154.444,175.2081,-160.8592,-102.175,-118.04083,-160.244,-112.585,132.0172,147.6543,131.5672,-121.2195,170.8708,-155.109,-155.128,-177.9529,-149.663,-151.544,82.6405,153.8482,-112.575,128.2414,-157.48,129.4851,-90.5925,-155.851,126.1133,157.92,-118.46017,128.6698,153.6467,-149.517,172.2236,-115.10117,172.2672,-121.26683,82.544,-153.549,126.4079,126.468,26.5913,-121.21033,-155.576,165.7555,-68.7311,-76.0169,-104.354,-159.294,-178.1773,169.0592,-124.4255,-124.9385,179.6648,130.4273,-138.4936,-155.452"
+    }
+  ],
+  "locations": [
+    {
+      "latitude": 60.324,
+      "longitude": -153.689,
+      "elevation": 1476.0
+    },
+    {
+      "latitude": 0.1226,
+      "longitude": 123.8897,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 63.582,
+      "longitude": -151.04,
+      "elevation": 445.0
+    },
+    {
+      "latitude": 19.07617,
+      "longitude": -65.66717,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 19.10567,
+      "longitude": -65.67883,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 61.647,
+      "longitude": -149.942,
+      "elevation": 76.0
+    },
+    {
+      "latitude": -6.6464,
+      "longitude": 125.5423,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 33.85833,
+      "longitude": -118.45483,
+      "elevation": 0.0
+    },
+    {
+      "latitude": -6.3175,
+      "longitude": 147.3531,
+      "elevation": 2549.0
+    },
+    {
+      "latitude": 8.2395,
+      "longitude": -39.5199,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 33.9404,
+      "longitude": 25.3032,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 18.64067,
+      "longitude": -66.90183,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 47.9898,
+      "longitude": -114.2819,
+      "elevation": 1333.0
+    },
+    {
+      "latitude": 33.85183,
+      "longitude": -118.45934,
+      "elevation": 0.0
+    },
+    {
+      "latitude": -41.8352,
+      "longitude": 172.6781,
+      "elevation": 726.0
+    },
+    {
+      "latitude": 2.8131,
+      "longitude": 126.7744,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 26.3381,
+      "longitude": 127.3433,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 69.414,
+      "longitude": -143.501,
+      "elevation": 759.0
+    },
+    {
+      "latitude": -16.7684,
+      "longitude": 167.1811,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 33.85017,
+      "longitude": -118.45517,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 19.10467,
+      "longitude": -68.108,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 19.27567,
+      "longitude": -155.39433,
+      "elevation": 625.0
+    },
+    {
+      "latitude": -35.9585,
+      "longitude": 178.4101,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 58.942,
+      "longitude": -151.733,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 19.344,
+      "longitude": -155.17983,
+      "elevation": 825.0
+    },
+    {
+      "latitude": 51.46,
+      "longitude": 177.782,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 2.734,
+      "longitude": 126.851,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 2.8097,
+      "longitude": 126.9891,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 33.85467,
+      "longitude": -118.45067,
+      "elevation": 0.0
+    },
+    {
+      "latitude": -31.5256,
+      "longitude": -67.1076,
+      "elevation": 407.0
+    },
+    {
+      "latitude": -38.139,
+      "longitude": 178.792,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 33.86067,
+      "longitude": -118.466,
+      "elevation": 0.0
+    },
+    {
+      "latitude": -13.8795,
+      "longitude": 169.4471,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 33.84417,
+      "longitude": -118.47067,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 33.84467,
+      "longitude": -118.4735,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 37.4692,
+      "longitude": 72.1539,
+      "elevation": 4586.0
+    },
+    {
+      "latitude": 62.678,
+      "longitude": -152.161,
+      "elevation": 1357.0
+    },
+    {
+      "latitude": 40.229,
+      "longitude": 141.9897,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 33.865,
+      "longitude": -118.4935,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 33.85867,
+      "longitude": -118.47467,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 33.84667,
+      "longitude": -118.45867,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 53.434,
+      "longitude": -165.19,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 2.7907,
+      "longitude": 126.6526,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 2.8818,
+      "longitude": 126.934,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 2.8645,
+      "longitude": 126.9632,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 61.0076,
+      "longitude": -138.4946,
+      "elevation": 781.0
+    },
+    {
+      "latitude": -3.6774,
+      "longitude": 128.2728,
+      "elevation": 244.0
+    },
+    {
+      "latitude": 59.632,
+      "longitude": -129.1415,
+      "elevation": 707.0
+    },
+    {
+      "latitude": 33.84967,
+      "longitude": -118.4825,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 33.84683,
+      "longitude": -118.4895,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 40.29583,
+      "longitude": -124.58767,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 33.852,
+      "longitude": -118.47033,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 33.847,
+      "longitude": -118.478,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 26.2373,
+      "longitude": 143.6868,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 52.7192,
+      "longitude": -166.6393,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 33.85367,
+      "longitude": -118.4655,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 61.714,
+      "longitude": -146.621,
+      "elevation": 962.0
+    },
+    {
+      "latitude": 33.84617,
+      "longitude": -118.48116,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 33.83667,
+      "longitude": -118.486,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 33.84867,
+      "longitude": -118.46117,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 33.85767,
+      "longitude": -118.4905,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 37.2798,
+      "longitude": 78.9142,
+      "elevation": 1423.0
+    },
+    {
+      "latitude": 41.19617,
+      "longitude": -123.37634,
+      "elevation": 1260.0
+    },
+    {
+      "latitude": 33.85683,
+      "longitude": -118.4595,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 41.206,
+      "longitude": 140.5379,
+      "elevation": 143.0
+    },
+    {
+      "latitude": -36.0716,
+      "longitude": 178.3801,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 33.83983,
+      "longitude": -118.47583,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 33.85717,
+      "longitude": -118.45983,
+      "elevation": 0.0
+    },
+    {
+      "latitude": -35.8894,
+      "longitude": 178.3801,
+      "elevation": 0.0
+    },
+    {
+      "latitude": -21.0834,
+      "longitude": -68.734,
+      "elevation": 4371.0
+    },
+    {
+      "latitude": -23.4562,
+      "longitude": -68.2182,
+      "elevation": 2301.0
+    },
+    {
+      "latitude": 53.7048,
+      "longitude": 157.9928,
+      "elevation": 843.0
+    },
+    {
+      "latitude": 56.6557,
+      "longitude": -147.9649,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 1.3146,
+      "longitude": 127.9534,
+      "elevation": 25.0
+    },
+    {
+      "latitude": 42.5833,
+      "longitude": -108.1827,
+      "elevation": 2020.0
+    },
+    {
+      "latitude": -18.5231,
+      "longitude": -172.7339,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 28.763,
+      "longitude": -99.036,
+      "elevation": 178.0
+    },
+    {
+      "latitude": 4.7979,
+      "longitude": 94.1555,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 31.9967,
+      "longitude": -103.8251,
+      "elevation": 926.0
+    },
+    {
+      "latitude": 61.333,
+      "longitude": -150.163,
+      "elevation": 24.0
+    },
+    {
+      "latitude": 20.32517,
+      "longitude": -155.98033,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 55.573,
+      "longitude": -155.284,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 62.338,
+      "longitude": -149.644,
+      "elevation": 742.0
+    },
+    {
+      "latitude": 36.04083,
+      "longitude": -121.04567,
+      "elevation": 364.0
+    },
+    {
+      "latitude": 47.0585,
+      "longitude": 146.9156,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 56.395,
+      "longitude": -149.692,
+      "elevation": 0.0
+    },
+    {
+      "latitude": -18.945,
+      "longitude": -70.2869,
+      "elevation": 1056.0
+    },
+    {
+      "latitude": -24.299,
+      "longitude": -67.2363,
+      "elevation": 4119.0
+    },
+    {
+      "latitude": 2.2665,
+      "longitude": 125.9667,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 22.2546,
+      "longitude": 101.7463,
+      "elevation": 1219.0
+    },
+    {
+      "latitude": -36.0927,
+      "longitude": 178.3785,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 22.0658,
+      "longitude": 142.7746,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 19.091,
+      "longitude": -66.44233,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 29.111,
+      "longitude": -97.769,
+      "elevation": 105.0
+    },
+    {
+      "latitude": 60.085,
+      "longitude": -153.395,
+      "elevation": 1203.0
+    },
+    {
+      "latitude": 36.56583,
+      "longitude": -121.18933,
+      "elevation": 514.0
+    },
+    {
+      "latitude": 0.2415,
+      "longitude": 122.7,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 34.855,
+      "longitude": -108.5239,
+      "elevation": 2239.0
+    },
+    {
+      "latitude": 61.959,
+      "longitude": -149.23,
+      "elevation": 488.0
+    },
+    {
+      "latitude": 37.563,
+      "longitude": -117.6843,
+      "elevation": 1840.0
+    },
+    {
+      "latitude": 43.5472,
+      "longitude": -71.5339,
+      "elevation": 159.0
+    },
+    {
+      "latitude": 31.1518,
+      "longitude": 140.3307,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 61.918,
+      "longitude": -149.96,
+      "elevation": 92.0
+    },
+    {
+      "latitude": 18.1745,
+      "longitude": -68.7018,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 62.139,
+      "longitude": -149.591,
+      "elevation": 633.0
+    },
+    {
+      "latitude": 59.285,
+      "longitude": -152.491,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 18.98583,
+      "longitude": -156.26533,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 36.42567,
+      "longitude": -120.958,
+      "elevation": 597.0
+    },
+    {
+      "latitude": 19.01183,
+      "longitude": -156.31917,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 19.378,
+      "longitude": -64.83667,
+      "elevation": 0.0
+    },
+    {
+      "latitude": -6.1581,
+      "longitude": 130.9194,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 58.704,
+      "longitude": -152.196,
+      "elevation": 0.0
+    },
+    {
+      "latitude": -18.3294,
+      "longitude": -175.1805,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 35.8275,
+      "longitude": -117.6685,
+      "elevation": 674.0
+    },
+    {
+      "latitude": 19.1303,
+      "longitude": -67.2811,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 51.3928,
+      "longitude": 159.3662,
+      "elevation": 0.0
+    },
+    {
+      "latitude": -20.0627,
+      "longitude": -177.9493,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 17.86467,
+      "longitude": -66.96633,
+      "elevation": 0.0
+    },
+    {
+      "latitude": -44.568,
+      "longitude": -79.7614,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 2.0437,
+      "longitude": 126.6462,
+      "elevation": 0.0
+    },
+    {
+      "latitude": -14.6253,
+      "longitude": 167.8571,
+      "elevation": 0.0
+    },
+    {
+      "latitude": -9.5793,
+      "longitude": 161.2358,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 54.087,
+      "longitude": -169.403,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 35.6479,
+      "longitude": 29.8422,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 41.1445,
+      "longitude": -116.6574,
+      "elevation": 1890.0
+    },
+    {
+      "latitude": 32.14,
+      "longitude": -102.7,
+      "elevation": 982.0
+    },
+    {
+      "latitude": 63.1,
+      "longitude": -148.469,
+      "elevation": 1140.0
+    },
+    {
+      "latitude": 39.19133,
+      "longitude": -123.07917,
+      "elevation": 774.0
+    },
+    {
+      "latitude": 69.597,
+      "longitude": -144.032,
+      "elevation": 345.0
+    },
+    {
+      "latitude": 18.861,
+      "longitude": -67.874,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 61.89,
+      "longitude": -149.563,
+      "elevation": 934.0
+    },
+    {
+      "latitude": 28.3661,
+      "longitude": 141.2639,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 18.9948,
+      "longitude": -65.018,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 40.6373,
+      "longitude": 48.7974,
+      "elevation": 891.0
+    },
+    {
+      "latitude": 4.6618,
+      "longitude": 125.9086,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 19.8135,
+      "longitude": -109.2958,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 19.03533,
+      "longitude": -67.0755,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 36.9594,
+      "longitude": -104.8388,
+      "elevation": 2458.0
+    },
+    {
+      "latitude": 59.88,
+      "longitude": -148.608,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 36.458,
+      "longitude": -109.6247,
+      "elevation": 1610.0
+    },
+    {
+      "latitude": -7.789,
+      "longitude": 120.684,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 12.6963,
+      "longitude": -89.7824,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 32.87583,
+      "longitude": -116.228,
+      "elevation": 468.0
+    },
+    {
+      "latitude": 54.696,
+      "longitude": -156.964,
+      "elevation": 0.0
+    },
+    {
+      "latitude": -20.5363,
+      "longitude": -177.7629,
+      "elevation": 0.0
+    },
+    {
+      "latitude": -10.5618,
+      "longitude": 117.1955,
+      "elevation": 0.0
+    },
+    {
+      "latitude": -10.773,
+      "longitude": 117.1007,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 31.652,
+      "longitude": -104.138,
+      "elevation": 1016.0
+    },
+    {
+      "latitude": 32.87467,
+      "longitude": -116.22733,
+      "elevation": 423.0
+    },
+    {
+      "latitude": 32.87883,
+      "longitude": -116.2315,
+      "elevation": 467.0
+    },
+    {
+      "latitude": 9.8196,
+      "longitude": 57.8378,
+      "elevation": 0.0
+    },
+    {
+      "latitude": -48.7996,
+      "longitude": 123.8744,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 40.55983,
+      "longitude": -124.2935,
+      "elevation": 171.0
+    },
+    {
+      "latitude": 13.0191,
+      "longitude": -88.0545,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 14.164,
+      "longitude": -93.126,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 59.177,
+      "longitude": -152.095,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 52.0457,
+      "longitude": -169.7865,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 51.5804,
+      "longitude": 176.7852,
+      "elevation": 0.0
+    },
+    {
+      "latitude": -35.934,
+      "longitude": 178.26,
+      "elevation": 0.0
+    },
+    {
+      "latitude": -35.9665,
+      "longitude": 178.6429,
+      "elevation": 0.0
+    },
+    {
+      "latitude": -17.9154,
+      "longitude": -178.5923,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 58.252,
+      "longitude": -151.287,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 38.5835,
+      "longitude": -119.45983,
+      "elevation": 1603.0
+    },
+    {
+      "latitude": 19.36233,
+      "longitude": -65.43067,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 54.2127,
+      "longitude": -162.5413,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 54.299,
+      "longitude": -161.375,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 36.57033,
+      "longitude": -121.2025,
+      "elevation": 655.0
+    },
+    {
+      "latitude": 54.43,
+      "longitude": -160.066,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 59.319,
+      "longitude": -152.331,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 52.046,
+      "longitude": -178.511,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 18.94283,
+      "longitude": -66.82333,
+      "elevation": 0.0
+    },
+    {
+      "latitude": -35.8989,
+      "longitude": 178.5511,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 51.237,
+      "longitude": -175.073,
+      "elevation": 0.0
+    },
+    {
+      "latitude": -17.6508,
+      "longitude": 168.224,
+      "elevation": 253.0
+    },
+    {
+      "latitude": 52.925,
+      "longitude": -166.431,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 52.41,
+      "longitude": -169.728,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 18.77317,
+      "longitude": -65.0725,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 18.98767,
+      "longitude": -65.02633,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 53.038,
+      "longitude": -166.936,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 38.4121,
+      "longitude": 20.6921,
+      "elevation": 210.0
+    },
+    {
+      "latitude": 54.57,
+      "longitude": -159.852,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 52.3517,
+      "longitude": -167.6376,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 51.23,
+      "longitude": -177.561,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 51.232,
+      "longitude": -177.577,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 55.362,
+      "longitude": -159.524,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 51.3121,
+      "longitude": -177.6186,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 18.90283,
+      "longitude": -65.04383,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 19.07133,
+      "longitude": -66.46633,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 51.638,
+      "longitude": -175.366,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 55.762,
+      "longitude": -157.633,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 32.007,
+      "longitude": -103.835,
+      "elevation": 927.0
+    },
+    {
+      "latitude": 53.6824,
+      "longitude": -163.0363,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 52.117,
+      "longitude": -169.93,
+      "elevation": 0.0
+    },
+    {
+      "latitude": -0.3849,
+      "longitude": 123.0018,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 63.086,
+      "longitude": -151.58,
+      "elevation": 1632.0
+    },
+    {
+      "latitude": 29.103,
+      "longitude": -97.774,
+      "elevation": 102.0
+    },
+    {
+      "latitude": 51.5078,
+      "longitude": -173.7155,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 24.3005,
+      "longitude": 122.9622,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 19.8382,
+      "longitude": -108.946,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 29.9916,
+      "longitude": 138.7805,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 54.7172,
+      "longitude": -162.795,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 61.675,
+      "longitude": -150.826,
+      "elevation": 61.0
+    },
+    {
+      "latitude": 21.8162,
+      "longitude": 121.5241,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 17.84933,
+      "longitude": -66.08133,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 36.9498,
+      "longitude": -104.8395,
+      "elevation": 2487.0
+    },
+    {
+      "latitude": -36.0191,
+      "longitude": 178.3688,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 53.361,
+      "longitude": -165.768,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 18.933,
+      "longitude": -66.12383,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 19.10633,
+      "longitude": -66.11217,
+      "elevation": 0.0
+    },
+    {
+      "latitude": -6.3544,
+      "longitude": 151.5376,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 57.961,
+      "longitude": -151.949,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 60.998,
+      "longitude": -147.73,
+      "elevation": 304.0
+    },
+    {
+      "latitude": 18.2883,
+      "longitude": -68.8096,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 19.6354,
+      "longitude": -68.408,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 57.536,
+      "longitude": -155.238,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 61.08,
+      "longitude": -152.289,
+      "elevation": 982.0
+    },
+    {
+      "latitude": -63.0918,
+      "longitude": 170.9371,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 53.507,
+      "longitude": -164.971,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 43.7,
+      "longitude": 85.7992,
+      "elevation": 3155.0
+    },
+    {
+      "latitude": 18.62583,
+      "longitude": -155.73783,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 49.964,
+      "longitude": -178.238,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 10.9039,
+      "longitude": 122.4796,
+      "elevation": 98.0
+    },
+    {
+      "latitude": 63.342,
+      "longitude": -150.4,
+      "elevation": 1001.0
+    },
+    {
+      "latitude": -15.3841,
+      "longitude": -75.766,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 54.2804,
+      "longitude": -167.1012,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 59.806,
+      "longitude": -151.037,
+      "elevation": 13.0
+    },
+    {
+      "latitude": 57.151,
+      "longitude": -152.137,
+      "elevation": 0.0
+    },
+    {
+      "latitude": -5.6002,
+      "longitude": 153.6843,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 29.093,
+      "longitude": -97.774,
+      "elevation": 103.0
+    },
+    {
+      "latitude": 60.692,
+      "longitude": -151.568,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 18.066,
+      "longitude": -68.45117,
+      "elevation": 0.0
+    },
+    {
+      "latitude": -30.9455,
+      "longitude": -71.5206,
+      "elevation": 412.0
+    },
+    {
+      "latitude": 56.452,
+      "longitude": -156.27,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 63.649,
+      "longitude": -152.711,
+      "elevation": 265.0
+    },
+    {
+      "latitude": 28.4712,
+      "longitude": 104.9434,
+      "elevation": 429.0
+    },
+    {
+      "latitude": 61.339,
+      "longitude": -150.161,
+      "elevation": 25.0
+    },
+    {
+      "latitude": 59.429,
+      "longitude": -152.653,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 54.621,
+      "longitude": -159.892,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 51.299,
+      "longitude": -178.235,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 31.8911,
+      "longitude": 130.8637,
+      "elevation": 874.0
+    },
+    {
+      "latitude": 61.32,
+      "longitude": -150.154,
+      "elevation": 24.0
+    },
+    {
+      "latitude": 19.77767,
+      "longitude": -155.38567,
+      "elevation": 2414.0
+    },
+    {
+      "latitude": 39.9395,
+      "longitude": 20.8439,
+      "elevation": 1809.0
+    },
+    {
+      "latitude": 37.0918,
+      "longitude": 27.779,
+      "elevation": 676.0
+    },
+    {
+      "latitude": 52.3559,
+      "longitude": -169.8284,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 50.8393,
+      "longitude": -173.0394,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 18.9913,
+      "longitude": -65.0265,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 52.368,
+      "longitude": -169.768,
+      "elevation": 0.0
+    },
+    {
+      "latitude": -24.9776,
+      "longitude": 179.7383,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 51.371,
+      "longitude": -176.145,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 51.427,
+      "longitude": -177.716,
+      "elevation": 0.0
+    },
+    {
+      "latitude": -28.6118,
+      "longitude": -71.4886,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 51.464,
+      "longitude": -175.898,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 51.36,
+      "longitude": 178.764,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 61.125,
+      "longitude": -150.349,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 52.435,
+      "longitude": -169.144,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 13.5637,
+      "longitude": 144.4957,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 54.879,
+      "longitude": -160.842,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 14.442,
+      "longitude": -93.2417,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 29.109,
+      "longitude": -97.775,
+      "elevation": 105.0
+    },
+    {
+      "latitude": -17.7049,
+      "longitude": 65.6995,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 54.583,
+      "longitude": -160.082,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 52.395,
+      "longitude": -169.739,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 66.288,
+      "longitude": -148.861,
+      "elevation": 99.0
+    },
+    {
+      "latitude": 52.886,
+      "longitude": -169.628,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 29.121,
+      "longitude": -97.777,
+      "elevation": 105.0
+    },
+    {
+      "latitude": 29.12,
+      "longitude": -97.777,
+      "elevation": 105.0
+    },
+    {
+      "latitude": 60.211,
+      "longitude": -151.073,
+      "elevation": 40.0
+    },
+    {
+      "latitude": 56.617,
+      "longitude": -156.52,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 54.488,
+      "longitude": -161.688,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 52.419,
+      "longitude": -169.782,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 58.851,
+      "longitude": -157.583,
+      "elevation": 43.0
+    },
+    {
+      "latitude": 54.312,
+      "longitude": -162.726,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 51.4484,
+      "longitude": -176.7824,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 52.415,
+      "longitude": -169.827,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 52.399,
+      "longitude": -169.774,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 29.111,
+      "longitude": -97.776,
+      "elevation": 107.0
+    },
+    {
+      "latitude": 52.129,
+      "longitude": -168.313,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 53.539,
+      "longitude": -164.544,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 56.141,
+      "longitude": -157.615,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 17.921,
+      "longitude": -66.90983,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 61.625,
+      "longitude": -146.413,
+      "elevation": 1249.0
+    },
+    {
+      "latitude": 61.473,
+      "longitude": -151.752,
+      "elevation": 440.0
+    },
+    {
+      "latitude": 58.943,
+      "longitude": -151.384,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 40.37867,
+      "longitude": -124.95683,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 60.754,
+      "longitude": -152.936,
+      "elevation": 1273.0
+    },
+    {
+      "latitude": 52.943,
+      "longitude": -165.22,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 56.396,
+      "longitude": -157.39,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 52.3798,
+      "longitude": -169.3634,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 52.453,
+      "longitude": -169.348,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 18.68767,
+      "longitude": -66.86033,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 19.10933,
+      "longitude": -66.46083,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 60.673,
+      "longitude": -152.06,
+      "elevation": 4.0
+    },
+    {
+      "latitude": 53.5059,
+      "longitude": -170.3882,
+      "elevation": 0.0
+    },
+    {
+      "latitude": -7.21,
+      "longitude": 125.1897,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 36.57683,
+      "longitude": -121.203,
+      "elevation": 600.0
+    },
+    {
+      "latitude": 56.506,
+      "longitude": -156.393,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 19.20983,
+      "longitude": -155.50117,
+      "elevation": 535.0
+    },
+    {
+      "latitude": 28.2447,
+      "longitude": 66.2542,
+      "elevation": 1970.0
+    },
+    {
+      "latitude": 54.445,
+      "longitude": -160.493,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 51.156,
+      "longitude": -176.431,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 56.242,
+      "longitude": -156.641,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 19.217,
+      "longitude": -64.449,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 7.5171,
+      "longitude": -80.6224,
+      "elevation": 206.0
+    },
+    {
+      "latitude": 27.8328,
+      "longitude": 87.9467,
+      "elevation": 4957.0
+    },
+    {
+      "latitude": 51.7263,
+      "longitude": -173.9124,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 17.98633,
+      "longitude": -66.9575,
+      "elevation": 25.0
+    },
+    {
+      "latitude": 43.2472,
+      "longitude": -110.7547,
+      "elevation": 2171.0
+    },
+    {
+      "latitude": 20.12267,
+      "longitude": -155.84183,
+      "elevation": 417.0
+    },
+    {
+      "latitude": 69.057,
+      "longitude": -144.671,
+      "elevation": 1137.0
+    },
+    {
+      "latitude": 12.276,
+      "longitude": 144.0194,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 56.091,
+      "longitude": -160.7,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 52.382,
+      "longitude": -169.05,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 32.363,
+      "longitude": -101.903,
+      "elevation": 850.0
+    },
+    {
+      "latitude": 60.354,
+      "longitude": -152.332,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 63.293,
+      "longitude": -151.677,
+      "elevation": 655.0
+    },
+    {
+      "latitude": -19.6491,
+      "longitude": -177.5188,
+      "elevation": 0.0
+    },
+    {
+      "latitude": -6.9535,
+      "longitude": 131.0266,
+      "elevation": 0.0
+    },
+    {
+      "latitude": -57.3058,
+      "longitude": -25.881,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 58.989,
+      "longitude": -154.444,
+      "elevation": 600.0
+    },
+    {
+      "latitude": 51.7382,
+      "longitude": 175.2081,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 54.4662,
+      "longitude": -160.8592,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 32.16,
+      "longitude": -102.175,
+      "elevation": 888.0
+    },
+    {
+      "latitude": 33.53517,
+      "longitude": -118.04083,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 64.578,
+      "longitude": -160.244,
+      "elevation": 386.0
+    },
+    {
+      "latitude": 44.61283,
+      "longitude": -112.585,
+      "elevation": 2042.0
+    },
+    {
+      "latitude": 1.3368,
+      "longitude": 132.0172,
+      "elevation": 0.0
+    },
+    {
+      "latitude": -6.7526,
+      "longitude": 147.6543,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 49.7598,
+      "longitude": 131.5672,
+      "elevation": 623.0
+    },
+    {
+      "latitude": 36.58783,
+      "longitude": -121.2195,
+      "elevation": 494.0
+    },
+    {
+      "latitude": -13.7025,
+      "longitude": 170.8708,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 57.076,
+      "longitude": -155.109,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 57.084,
+      "longitude": -155.128,
+      "elevation": 0.0
+    },
+    {
+      "latitude": -19.9371,
+      "longitude": -177.9529,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 61.194,
+      "longitude": -149.663,
+      "elevation": 302.0
+    },
+    {
+      "latitude": 58.229,
+      "longitude": -151.544,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 41.9353,
+      "longitude": 82.6405,
+      "elevation": 1346.0
+    },
+    {
+      "latitude": -60.6317,
+      "longitude": 153.8482,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 44.6255,
+      "longitude": -112.575,
+      "elevation": 1943.0
+    },
+    {
+      "latitude": -7.4408,
+      "longitude": 128.2414,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 55.635,
+      "longitude": -157.48,
+      "elevation": 0.0
+    },
+    {
+      "latitude": -7.035,
+      "longitude": 129.4851,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 33.25667,
+      "longitude": -90.5925,
+      "elevation": 34.0
+    },
+    {
+      "latitude": 57.147,
+      "longitude": -155.851,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 1.3824,
+      "longitude": 126.1133,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 49.834,
+      "longitude": 157.92,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 33.85283,
+      "longitude": -118.46017,
+      "elevation": 0.0
+    },
+    {
+      "latitude": -7.4528,
+      "longitude": 128.6698,
+      "elevation": 0.0
+    },
+    {
+      "latitude": -4.7591,
+      "longitude": 153.6467,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 62.796,
+      "longitude": -149.517,
+      "elevation": 614.0
+    },
+    {
+      "latitude": -13.5634,
+      "longitude": 172.2236,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 32.261,
+      "longitude": -115.10117,
+      "elevation": 12.0
+    },
+    {
+      "latitude": -13.5846,
+      "longitude": 172.2672,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 36.62183,
+      "longitude": -121.26683,
+      "elevation": 705.0
+    },
+    {
+      "latitude": 41.9264,
+      "longitude": 82.544,
+      "elevation": 1315.0
+    },
+    {
+      "latitude": 59.162,
+      "longitude": -153.549,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 2.9773,
+      "longitude": 126.4079,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 3.0639,
+      "longitude": 126.468,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 36.86,
+      "longitude": 26.5913,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 36.59033,
+      "longitude": -121.21033,
+      "elevation": 337.0
+    },
+    {
+      "latitude": 56.871,
+      "longitude": -155.576,
+      "elevation": 0.0
+    },
+    {
+      "latitude": -14.1955,
+      "longitude": 165.7555,
+      "elevation": 0.0
+    },
+    {
+      "latitude": -21.9972,
+      "longitude": -68.7311,
+      "elevation": 3503.0
+    },
+    {
+      "latitude": -10.8345,
+      "longitude": -76.0169,
+      "elevation": 4468.0
+    },
+    {
+      "latitude": 31.672,
+      "longitude": -104.354,
+      "elevation": 1164.0
+    },
+    {
+      "latitude": 55.273,
+      "longitude": -159.294,
+      "elevation": 0.0
+    },
+    {
+      "latitude": -22.0776,
+      "longitude": -178.1773,
+      "elevation": 0.0
+    },
+    {
+      "latitude": -19.6421,
+      "longitude": 169.0592,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 44.373,
+      "longitude": -124.4255,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 40.354,
+      "longitude": -124.9385,
+      "elevation": 0.0
+    },
+    {
+      "latitude": -24.8265,
+      "longitude": 179.6648,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 32.2817,
+      "longitude": 130.4273,
+      "elevation": 0.0
+    },
+    {
+      "latitude": 60.9304,
+      "longitude": -138.4936,
+      "elevation": 1434.0
+    },
+    {
+      "latitude": 59.508,
+      "longitude": -155.452,
+      "elevation": 12.0
+    }
+  ],
+  "raw_responses": [
+    {
+      "elevation": [
+        1476.0,
+        0.0,
+        445.0,
+        0.0,
+        0.0,
+        76.0,
+        0.0,
+        0.0,
+        2549.0,
+        0.0,
+        0.0,
+        0.0,
+        1333.0,
+        0.0,
+        726.0,
+        0.0,
+        0.0,
+        759.0,
+        0.0,
+        0.0,
+        0.0,
+        625.0,
+        0.0,
+        0.0,
+        825.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        407.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        4586.0,
+        1357.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        781.0,
+        244.0,
+        707.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        962.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1423.0,
+        1260.0,
+        0.0,
+        143.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        4371.0,
+        2301.0,
+        843.0,
+        0.0,
+        25.0,
+        2020.0,
+        0.0,
+        178.0,
+        0.0,
+        926.0,
+        24.0,
+        0.0,
+        0.0,
+        742.0,
+        364.0,
+        0.0,
+        0.0,
+        1056.0,
+        4119.0,
+        0.0,
+        1219.0,
+        0.0,
+        0.0,
+        0.0,
+        105.0,
+        1203.0,
+        514.0,
+        0.0,
+        2239.0,
+        488.0,
+        1840.0
+      ]
+    },
+    {
+      "elevation": [
+        159.0,
+        0.0,
+        92.0,
+        0.0,
+        633.0,
+        0.0,
+        0.0,
+        597.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        674.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1890.0,
+        982.0,
+        1140.0,
+        774.0,
+        345.0,
+        0.0,
+        934.0,
+        0.0,
+        0.0,
+        891.0,
+        0.0,
+        0.0,
+        0.0,
+        2458.0,
+        0.0,
+        1610.0,
+        0.0,
+        0.0,
+        468.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1016.0,
+        423.0,
+        467.0,
+        0.0,
+        0.0,
+        171.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1603.0,
+        0.0,
+        0.0,
+        0.0,
+        655.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        253.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        210.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        927.0,
+        0.0,
+        0.0,
+        0.0,
+        1632.0,
+        102.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "elevation": [
+        0.0,
+        61.0,
+        0.0,
+        0.0,
+        2487.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        304.0,
+        0.0,
+        0.0,
+        0.0,
+        982.0,
+        0.0,
+        0.0,
+        3155.0,
+        0.0,
+        0.0,
+        98.0,
+        1001.0,
+        0.0,
+        0.0,
+        13.0,
+        0.0,
+        0.0,
+        103.0,
+        0.0,
+        0.0,
+        412.0,
+        0.0,
+        265.0,
+        429.0,
+        25.0,
+        0.0,
+        0.0,
+        0.0,
+        874.0,
+        24.0,
+        2414.0,
+        1809.0,
+        676.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        105.0,
+        0.0,
+        0.0,
+        0.0,
+        99.0,
+        0.0,
+        105.0,
+        105.0,
+        40.0,
+        0.0,
+        0.0,
+        0.0,
+        43.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        107.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1249.0,
+        440.0,
+        0.0,
+        0.0,
+        1273.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        4.0,
+        0.0,
+        0.0,
+        600.0,
+        0.0,
+        535.0,
+        1970.0,
+        0.0
+      ]
+    },
+    {
+      "elevation": [
+        0.0,
+        0.0,
+        0.0,
+        206.0,
+        4957.0,
+        0.0,
+        25.0,
+        2171.0,
+        417.0,
+        1137.0,
+        0.0,
+        0.0,
+        0.0,
+        850.0,
+        0.0,
+        655.0,
+        0.0,
+        0.0,
+        0.0,
+        600.0,
+        0.0,
+        0.0,
+        888.0,
+        0.0,
+        386.0,
+        2042.0,
+        0.0,
+        0.0,
+        623.0,
+        494.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        302.0,
+        0.0,
+        1346.0,
+        0.0,
+        1943.0,
+        0.0,
+        0.0,
+        0.0,
+        34.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        614.0,
+        0.0,
+        12.0,
+        0.0,
+        705.0,
+        1315.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        337.0,
+        0.0,
+        0.0,
+        3503.0,
+        4468.0,
+        1164.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1434.0,
+        12.0
+      ]
+    }
+  ],
+  "retrieved_at_utc": "20261129T160054Z",
+  "run_time_utc": "2026-11-29T16:00:54Z"
+}

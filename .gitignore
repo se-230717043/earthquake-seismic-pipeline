@@ -14,3 +14,6 @@ data/*.db
 data/pipeline_log.db
 data/pipeline.lock
 logs/
+
+video/node_modules/
+video/.remotion/
